@@ -1,7 +1,7 @@
 // Capturas de cada paso. Uso: node tests/shots.mjs <carpeta> [ancho] [alto] [idioma]
 import { chromium } from "playwright";
 const [out, w = 1440, h = 900, lang = "es"] = process.argv.slice(2);
-const b = await chromium.launch({ channel: "msedge" });
+const b = await chromium.launch({ channel: "chrome" });
 const p = await b.newPage({ viewport: { width: +w, height: +h } });
 const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
 await p.goto(`${process.env.URL ?? "http://localhost:3200"}/${lang}/`, { waitUntil: "load" });

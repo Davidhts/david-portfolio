@@ -1,6 +1,6 @@
 // Comprueba que un gesto es un paso, con rueda, panel táctil (con inercia) y teclado. Uso: node tests/gestos.mjs
 import { chromium } from "playwright";
-const b = await chromium.launch({ channel: "msedge", headless: !process.argv.includes("--ver"), args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-features=CalculateNativeWinOcclusion"] });
+const b = await chromium.launch({ channel: "chrome", headless: !process.argv.includes("--ver"), args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-features=CalculateNativeWinOcclusion"] });
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
 const errs = []; p.on("pageerror", (e) => errs.push(e.message));
 await p.goto((process.env.URL ?? "http://localhost:3200") + "/es/"); await p.waitForTimeout(5000);
