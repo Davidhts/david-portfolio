@@ -1,0 +1,179 @@
+import sizes from "./sizes.json";
+
+export type Lang = "es" | "en";
+export type L = Record<Lang, string>;
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo";
+export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: L; color?: string };
+export type Step = { layout: Layout; focus: number; title: L; body: L };
+export type Scene = {
+  id: string;
+  kind: "inicio" | "proyecto" | "vida" | "final";
+  /** AAAA-MM: coloca la escena en la línea de tiempo */
+  date: string;
+  when: L;
+  name: L;
+  color: string;
+  dark?: boolean;
+  thumb: string;
+  cards: Card[];
+  steps: Step[];
+};
+
+const t = (es: string, en: string): L => ({ es, en });
+const S = sizes as unknown as Record<string, [number, number]>;
+const c = (m: string, extra: Partial<Card> = {}): Card => {
+  const s = S[m];
+  if (!s) throw new Error(`Falta el archivo ${m} en content/sizes.json`);
+  return { m, w: s[0], h: s[1], video: m.startsWith("v/"), ...extra };
+};
+const crop = (m: string, w: number, h: number, extra: Partial<Card> = {}) => c(m, { w, h, ...extra });
+const st = (layout: Layout, focus: number, title: L, body: L): Step => ({ layout, focus, title, body });
+
+// En los títulos, *esto* sale en cursiva con serifa.
+export const scenes: Scene[] = [
+  {
+    id: "inicio", kind: "inicio", date: "2018-01", when: t("2018 a 2026", "2018 to 2026"), name: t("Inicio", "Home"), color: "#1d4ed8", thumb: "i/nilo-06",
+    cards: [
+      crop("i/nilo-11", 4, 5, { pos: "50% 30%" }),
+      crop("i/tj-03", 4, 5, { tag: t("Estrategia", "Strategy"), color: "#e0a100" }),
+      crop("v/sterrato", 4, 5),
+      crop("i/nilo-06", 4, 5, { pos: "28% 50%" }),
+      crop("i/yo-16", 4, 5, { pos: "88% 40%", tag: t("Yobody", "Yobody"), color: "#e0673a" }),
+      crop("i/pre-09", 4, 5, { pos: "22% 0%" }),
+      crop("i/rickey-04", 4, 5, { pos: "78% 40%" }),
+    ],
+    steps: [st("arco", 3,
+      t("De mi primera línea de código a una IA que *te llama.*", "From my first line of code to AI that *calls you.*"),
+      t("Soy David. Creo productos, sistemas de IA y el marketing que los vende.", "I'm David. I build products, AI systems and the marketing that sells them."))],
+  },
+  {
+    id: "pcconfig", kind: "proyecto", date: "2018-07", when: t("Verano de 2018", "Summer 2018"), name: t("PcConfig", "PcConfig"), color: "#d92d20", thumb: "i/pc-01",
+    cards: ["i/pc-01", "i/pc-02", "i/pc-03", "i/pc-04", "i/pc-05"].map((m) => c(m)),
+    steps: [
+      st("fila", 0, t("El primer *producto*", "The first *product*"), t("En el instituto hice a mano una web que te decía qué ordenador comprar.", "In high school I hand-coded a site that told you which PC to buy.")),
+      st("fila", 1, t("Tus juegos, *tu PC*", "Your games, *your PC*"), t("Elegías juegos, resolución y hercios, y salía una configuración con su presupuesto.", "You picked games, resolution and refresh rate, and got a build with its price.")),
+    ],
+  },
+  {
+    id: "fragance", kind: "proyecto", date: "2022-08", when: t("Verano de 2022", "Summer 2022"), name: t("Fragance", "Fragance"), color: "#8a5a2b", thumb: "v/frag-4",
+    cards: ["v/frag-4", "v/frag-3", "v/frag-1", "v/frag-2", "i/frag-01", "i/frag-02"].map((m) => c(m)),
+    steps: [
+      st("curvo", 1, t("Perfumes por *suscripción*", "Perfume by *subscription*"), t("Mi primera empresa, con mi mejor amigo: un perfume nuevo cada mes por 11,99 €.", "My first company, with my best friend: a new perfume every month for €11.99.")),
+      st("fila", 4, t("Las cuentas, *una a una*", "Every number, *one by one*"), t("Aprendí a calcular márgenes, envíos y coste de los anuncios antes de vender.", "I learned to work out margins, shipping and ad costs before selling.")),
+    ],
+  },
+  {
+    id: "nilo", kind: "proyecto", date: "2022-11", when: t("Noviembre de 2022", "November 2022"), name: t("Nilo Academy", "Nilo Academy"), color: "#1f6fb2", thumb: "i/nilo-06",
+    cards: ["i/nilo-06", "i/nilo-07", "i/nilo-03", "v/nilo-reel", "i/nilo-11", "i/nilo-13", "i/nilo-08", "i/nilo-12", "i/nilo-09"].map((m) => c(m)),
+    steps: [
+      st("fila", 0, t("Una academia desde *mi mesa*", "An academy from *my desk*"), t("Monté una academia de inglés online: producto, contenido, ventas y equipo.", "I built an online English academy: product, content, sales and team.")),
+      st("fila", 1, t("La plataforma, *mía*", "The platform, *my own*"), t("Plan de estudio personal, repetición espaciada, escucha y escritura.", "Personal study plans, spaced repetition, listening and writing.")),
+      st("cascada", 4, t("187.000 personas en *Instagram*", "187,000 people on *Instagram*"), t("Un reel llegó a 3,4 millones de vistas. En TikTok, otros 163.600 seguidores.", "One reel reached 3.4 million views. On TikTok, another 163,600 followers.")),
+      st("fila", 7, t("Hasta tres *profesores*", "Up to three *teachers*"), t("Clases en directo cada semana y prueba de cinco dólares para empezar.", "Live classes every week and a five-dollar trial to get started.")),
+      st("cuadricula", 6, t("De Nilo a *Inglix*", "From Nilo to *Inglix*"), t("La marca creció y cambió de nombre y de imagen.", "The brand grew, and took a new name and look.")),
+    ],
+  },
+  {
+    id: "tj", kind: "proyecto", date: "2025-02", when: t("Febrero de 2025", "February 2025"), name: t("TJ Millionaire Mentor", "TJ Millionaire Mentor"), color: "#c98a00", thumb: "i/tj-03",
+    cards: ["v/tj-hardknocks", "i/tj-03", "i/tj-01", "i/tj-02", "i/tj-05", "i/tj-04", "i/tj-06"].map((m) => c(m)),
+    steps: [
+      st("fila", 0, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
+      st("cascada", 1, t("De los vídeos a *la marca*", "From videos to *the brand*"), t("Pasé a llevar su marca personal y toda la estrategia de contenido.", "I went on to run his personal brand and the whole content strategy.")),
+      st("fila", 5, t("Un plan *para todo*", "A plan *for everything*"), t("Formatos, mensajes, ofertas y embudos en un solo tablero.", "Formats, messages, offers and funnels on a single board.")),
+      st("fila", 6, t("Del comentario *a la venta*", "From comment *to sale*"), t("Un embudo por mensajes directos que responde y clasifica a cada persona.", "A direct-message funnel that answers and sorts every person.")),
+    ],
+  },
+  {
+    id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Eve Keita", "Eve Keita"), color: "#7c6cf2", thumb: "i/eve-01",
+    cards: ["v/eve-1", "v/eve-2", "v/eve-3", "i/eve-03", "i/eve-02", "i/eve-04", "i/eve-01"].map((m) => c(m)),
+    steps: [
+      st("curvo", 1, t("Una marca de IA, *desde cero*", "An AI brand *from scratch*"), t("Estrategia, guiones, edición e imagen. Eve ponía la cámara y la voz.", "Strategy, scripts, editing and look. Eve brought the camera and the voice.")),
+      st("cascada", 3, t("Reels de *390.000 vistas*", "Reels with *390,000 views*"), t("Otros llegaron a 155.000 y 60.500 vistas.", "Others reached 155,000 and 60,500 views.")),
+      st("fila", 5, t("Todo *pensado antes*", "All *planned first*"), t("Cada pieza salía de una estrategia de contenido y de oferta.", "Every piece came out of a content and offer strategy.")),
+    ],
+  },
+  {
+    id: "premier-care", kind: "proyecto", date: "2025-08", when: t("Agosto de 2025", "August 2025"), name: t("Premier Care", "Premier Care"), color: "#3b73ea", thumb: "i/pre-09",
+    cards: ["i/pre-09", "i/pre-02", "i/pre-03", "i/pre-04", "i/pre-05", "i/pre-06", "i/pre-07", "i/pre-08"].map((m) => c(m)),
+    steps: [
+      st("fila", 0, t("Una agencia de cuidados, *con IA*", "A care agency, *with AI*"), t("Dirigí el proyecto entero: propuesta, venta, arquitectura y entrega.", "I led the whole project: proposal, sale, architecture and delivery.")),
+      st("fila", 1, t("Ver el cumplimiento *al momento*", "Compliance, *live*"), t("Avisa por mensaje y por voz cuando falta registrar una visita.", "It sends texts and voice calls when a visit has not been logged.")),
+      st("fila", 3, t("Nóminas que *cuadran solas*", "Payroll that *checks itself*"), t("Compara lo programado, lo hecho y lo autorizado, paciente a paciente.", "It compares scheduled, completed and authorized hours for every patient.")),
+      st("fila", 5, t("Una IA que *pregunta cómo estás*", "AI that *asks how you are*"), t("Llama a los pacientes cada mes y señala a quién hay que atender.", "It calls patients every month and flags who needs attention.")),
+      st("cuadricula", 6, t("Cinco módulos, *un panel*", "Five modules, *one dashboard*"), t("Para unos 230 cuidadores y 200 pacientes.", "For around 230 caregivers and 200 patients.")),
+    ],
+  },
+  {
+    id: "estados-unidos", kind: "vida", date: "2025-09", when: t("Septiembre de 2025", "September 2025"), name: t("Los Ángeles", "Los Angeles"), color: "#e5793b", thumb: "i/ai-02",
+    cards: [c("i/ai-02"), c("v/yo-party"), c("v/yo-screen-prep")],
+    steps: [st("cascada", 0, t("Dos meses en *Los Ángeles*", "Two months in *Los Angeles*"), t("Me fui a vivir y trabajar con el equipo en Beverly Hills.", "I went to live and work with the team in Beverly Hills."))],
+  },
+  {
+    id: "jj-smith", kind: "proyecto", date: "2025-10", when: t("Otoño de 2025", "Autumn 2025"), name: t("JJ Smith", "JJ Smith"), color: "#b04bd1", thumb: "i/jj-01",
+    cards: ["i/jj-01", "v/jj-7779", "v/jj-7420", "v/jj-7416", "v/jj-7419", "v/jj-7418"].map((m) => c(m)),
+    steps: [
+      st("fila", 0, t("El plató, *en casa*", "The studio, *at home*"), t("Montamos los rodajes de JJ Smith, autora superventas del New York Times.", "We set up the shoots for JJ Smith, a New York Times bestselling author.")),
+      st("curvo", 3, t("Luz, cámara, *cocina*", "Lights, camera, *kitchen*"), t("Contenido grabado y dirigido durante mi estancia en Estados Unidos.", "Content filmed and directed during my stay in the United States.")),
+    ],
+  },
+  {
+    id: "ia-video", kind: "proyecto", date: "2025-11", when: t("Noviembre de 2025", "November 2025"), name: t("Vídeo con IA", "AI video"), color: "#ff8a3d", dark: true, thumb: "v/sterrato",
+    cards: ["v/sterrato", "v/ad-1", "v/ad-2", "i/ai-11", "i/ai-08", "i/ai-01", "i/ai-07", "i/ai-04", "i/ai-05"].map((m) => c(m)),
+    steps: [
+      st("fila", 0, t("Nada de esto *se grabó*", "None of this *was filmed*"), t("Un anuncio de un Lamborghini Sterrato hecho entero con IA.", "A Lamborghini Sterrato ad made entirely with AI.")),
+      st("fila", 3, t("El sistema *por dentro*", "Inside *the system*"), t("De una descripción a un avatar realista que habla y enseña un producto.", "From a description to a realistic avatar that talks and shows a product.")),
+      st("cuadricula", 4, t("Y luego, *un curso*", "And then, *a course*"), t("AI Avatars System enseña el método completo, con diez avatares listos.", "AI Avatars System teaches the full method, with ten ready-made avatars.")),
+    ],
+  },
+  {
+    id: "yobody", kind: "proyecto", date: "2025-12", when: t("Finales de 2025", "Late 2025"), name: t("Yobody", "Yobody"), color: "#e0673a", thumb: "i/yo-16",
+    cards: ["i/yo-16", "i/yo-01", "i/yo-10", "i/yo-03", "i/yo-02", "i/yo-07", "i/yo-04", "i/yo-06", "i/yo-14", "i/yo-11", "i/yo-12", "v/yo-screen-night"].map((m) => c(m)),
+    steps: [
+      st("fila", 0, t("Un coach que *te llama*", "A coach that *calls you*"), t("Yobody crea el gemelo digital de un experto. Llama y escribe a cada cliente.", "Yobody builds an expert's digital twin. It calls and texts every client.")),
+      st("fila", 1, t("Lo rediseñé *entero*", "I redesigned *all of it*"), t("Colas, voz en tiempo real y una arquitectura diseñada para muchos expertos.", "Queues, real-time voice and an architecture designed for many experts.")),
+      st("curvo", 5, t("La app, *cada día*", "The app, *every day*"), t("Plan de comidas, llamadas, comunidad y un chat que responde como JJ.", "Meal plans, calls, community and a chat that answers like JJ.")),
+      st("fila", 8, t("Todo *bajo control*", "Everything *in view*"), t("Un panel propio para el equipo: clientes, llamadas y avisos.", "An in-house dashboard for the team: customers, calls and alerts.")),
+      st("fila", 9, t("JJ Smith, *a la venta*", "JJ Smith, *on sale*"), t("La primera edición está en marcha a 47 dólares al mes.", "The first edition is live at 47 dollars a month.")),
+    ],
+  },
+  {
+    id: "republica-dominicana", kind: "vida", date: "2026-04", when: t("Abril de 2026", "April 2026"), name: t("República Dominicana", "Dominican Republic"), color: "#0f9d8a", thumb: "i/nilo-06",
+    cards: [],
+    steps: [st("fila", 0, t("Ocho meses en *el Caribe*", "Eight months in *the Caribbean*"), t("De abril a diciembre viví en República Dominicana. Aquí irán tus fotos.", "I lived in the Dominican Republic from April to December. Your photos go here."))],
+  },
+  {
+    id: "suplementos", kind: "proyecto", date: "2026-08", when: t("Agosto de 2026", "August 2026"), name: t("Hormone Focus", "Hormone Focus"), color: "#7a3fa0", thumb: "i/supp-02",
+    cards: ["i/supp-02", "i/supp-03", "i/supp-01"].map((m) => c(m)),
+    steps: [
+      st("fila", 0, t("Vender *con cuidado*", "Selling *with care*"), t("Páginas de venta para los suplementos de JJ Smith.", "Sales pages for JJ Smith's supplements.")),
+      st("fila", 1, t("Primero, *el móvil*", "Phone *first*"), t("La misma historia, pensada para el pulgar.", "The same story, built for the thumb.")),
+      st("fila", 2, t("Una oferta *que se entiende*", "An offer *that makes sense*"), t("Un bote o el kit de 60 días, con el precio por día a la vista.", "One bottle or the 60-day kit, with the price per day in plain sight.")),
+    ],
+  },
+  {
+    id: "game-tape", kind: "proyecto", date: "2026-11", when: t("Noviembre de 2026", "November 2026"), name: t("Game Tape", "Game Tape"), color: "#e11d1d", thumb: "i/rickey-04",
+    cards: ["i/rickey-04", "i/rickey-06", "i/rickey-05", "i/rickey-07", "i/rickey-03", "i/rickey-01", "i/rickey-02"].map((m) => c(m)),
+    steps: [
+      st("fila", 0, t("Una página *en un día*", "One page, *one day*"), t("La web de venta de Rickey Brown, de cero a terminada el 20 de noviembre.", "Rickey Brown's sales page, from nothing to finished on November 20.")),
+      st("fila", 1, t("Pensada para *comprar*", "Made for *buying*"), t("Página, pago y oferta posterior, todo desde el teléfono.", "Page, checkout and follow-up offer, all from the phone.")),
+      st("fila", 4, t("Cuatro ofertas, *una escalera*", "Four offers, *one ladder*"), t("De una guía de 27 dólares a trabajar mano a mano con Rickey.", "From a 27-dollar guide to working one on one with Rickey.")),
+      st("cascada", 5, t("Y los *cursos*", "And the *courses*"), t("Diapositivas, guiones y producción para enseñar a vender en TikTok Shop.", "Slides, scripts and production to teach selling on TikTok Shop.")),
+    ],
+  },
+  {
+    id: "espana", kind: "vida", date: "2026-12", when: t("Diciembre de 2026", "December 2026"), name: t("España", "Spain"), color: "#1d4ed8", thumb: "i/nilo-06",
+    cards: [c("i/nilo-06"), c("i/yo-16"), c("i/pre-09")],
+    steps: [st("cascada", 0, t("De vuelta. *¿Qué hacemos ahora?*", "Back home. *What's next?*"), t("Ocho años, once proyectos y muchas ganas del siguiente.", "Eight years, eleven projects, and ready for the next one."))],
+  },
+];
+
+export const ui = {
+  menu: { inicio: t("Inicio", "Home"), trayectoria: t("Trayectoria", "Journey"), capacidades: t("Capacidades", "Skills"), sobre: t("Sobre mí", "About") },
+  talk: t("Hablemos", "Let's talk"),
+  start: t("Empezar el recorrido", "Start the journey"),
+  timeline: t("Línea de tiempo", "Timeline"),
+  soon: t("Esta sección se construye en la fase 7.", "This section is built in phase 7."),
+  contact: t("Aquí irán tu correo y tus enlaces.", "Your email and links go here."),
+  close: t("Cerrar", "Close"),
+  back: t("Volver al recorrido", "Back to the journey"),
+};

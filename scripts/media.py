@@ -1,0 +1,61 @@
+"""Genera las versiones web de los originales. Uso: python web/scripts/media.py [video|image]
+Los originales no se modifican. Las imágenes salen sin metadatos (las fotos de iPhone guardan ubicación)."""
+import glob, json, os, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image, ImageFilter, ImageOps
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+OUT = os.path.join(ROOT, 'web', 'public', 'media')
+FF = (glob.glob(os.path.expandvars(r'%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan*\*\bin\ffmpeg.exe')) or ['ffmpeg'])[0]
+CFG = json.load(open(os.path.join(os.path.dirname(__file__), 'media.json'), encoding='utf-8'))
+
+def video(item):
+    name, v = item
+    src, out = os.path.join(ROOT, v['src']), os.path.join(OUT, 'v', name)
+    w = v.get('w', 720)
+    cut = ['-ss', str(v.get('ss', 0)), '-t', str(v.get('t', 12))]
+    # los iPhone graban en HDR: sin pasarlo a color normal, el navegador se para más de un segundo al abrirlo
+    tr = subprocess.run([FF.replace('ffmpeg.exe', 'ffprobe.exe'), '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_transfer', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout
+    sdr = 'zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,' if ('b67' in tr or '2084' in tr) else ''
+    vf = sdr + v.get("rot", "") + f"scale={w}:-2,fps=30,format=yuv420p"
+    r = subprocess.run([FF, '-y', '-v', 'error', *cut, '-i', src, '-an', '-map', '0:v:0', '-vf', vf, '-c:v', 'libx264', '-preset', 'medium',
+                        '-crf', str(v.get('crf', 26)), '-movflags', '+faststart', '-map_metadata', '-1', out + '.mp4'], capture_output=True, text=True)
+    p = subprocess.run([FF, '-y', '-v', 'error', '-ss', str(v.get('poster', 0.5)), '-i', out + '.mp4', '-frames:v', '1', out + '.webp'], capture_output=True, text=True)
+    return name, os.path.getsize(out + '.mp4') // 1024 if os.path.exists(out + '.mp4') else 0, (r.stderr + p.stderr)[:300]
+
+def image(item):
+    name, v = item
+    src = os.path.join(ROOT, v['src'])
+    if src.lower().endswith('.heic'):
+        tmp = os.path.join(OUT, 'i', name + '.tmp.png')
+        r = subprocess.run([FF, '-y', '-v', 'error', '-i', src, '-frames:v', '1', tmp], capture_output=True, text=True)
+        if r.returncode: return name, 0, r.stderr[:300]
+        im = Image.open(tmp).convert('RGB'); im.load(); os.remove(tmp)
+    else:
+        im = ImageOps.exif_transpose(Image.open(src)).convert('RGB')
+    if 'crop' in v: im = im.crop(v['crop'])
+    im.thumbnail((v.get('max', 1800),) * 2, Image.LANCZOS)
+    # blur: cajas [x0,y0,x1,y1] en píxeles de la versión web, solo sobre el dato sensible
+    for x0, y0, x1, y1 in v.get('blur', []):
+        # primero se reduce de verdad (se pierde el detalle, no se puede recuperar) y luego se suaviza
+        box = (x0, y0, x1, y1); c = v.get('cell', 8); w, h = x1 - x0, y1 - y0
+        z = im.crop(box).resize((max(1, w // c), max(1, h // c)), Image.BOX).resize((w, h), Image.BICUBIC)
+        im.paste(z.filter(ImageFilter.GaussianBlur(c * 0.5)), box)
+    if 'trim' in v: im = im.crop(v['trim'])  # recorte final, en píxeles de la versión web
+    dst = os.path.join(OUT, 'i', name + '.webp'); im.save(dst, quality=84, method=5)
+    return name, os.path.getsize(dst) // 1024, f'{im.size}'
+
+which = sys.argv[1:] or ['video', 'image']
+only = set(which[1:])
+for kind, fn, n in (('video', video, 3), ('image', image, 6)):
+    if kind in which:
+        items = [i for i in CFG[kind].items() if not only or i[0] in only]
+        with ThreadPoolExecutor(n) as ex:
+            for r in ex.map(fn, items): print(kind, *r)
+
+# medidas de cada archivo, para reservar el hueco exacto en la web
+sizes = {}
+for k in ('i', 'v'):
+    for f in sorted(glob.glob(os.path.join(OUT, k, '*.webp'))):
+        with Image.open(f) as im: sizes[f"{k}/{os.path.basename(f)[:-5]}"] = im.size
+json.dump(sizes, open(os.path.join(ROOT, 'web', 'content', 'sizes.json'), 'w'), indent=0)

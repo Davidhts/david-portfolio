@@ -1,0 +1,648 @@
+{
+ "video": {
+  "ad-1": {
+   "src": "AI avatars and AI videos/Ad Creative 1 FINISHED.mp4"
+  },
+  "ad-2": {
+   "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4"
+  },
+  "sterrato": {
+   "src": "AI avatars and AI videos/lamborgini sterrato full AI video.mp4",
+   "t": 32,
+   "w": 810
+  },
+  "eve-1": {
+   "src": "eve social media strategy/14_3.mp4"
+  },
+  "eve-2": {
+   "src": "eve social media strategy/18_3.mp4"
+  },
+  "eve-3": {
+   "src": "eve social media strategy/eve #15.mp4"
+  },
+  "frag-1": {
+   "src": "fragance/anuncio 2.mp4"
+  },
+  "frag-2": {
+   "src": "fragance/anuncio fragance 1.mp4",
+   "w": 576
+  },
+  "frag-3": {
+   "src": "fragance/tiktok_1_terminado.mp4"
+  },
+  "frag-4": {
+   "src": "fragance/trailer fragance premium.mp4"
+  },
+  "jj-7416": {
+   "src": "jj content/IMG_7416.MOV",
+   "w": 720
+  },
+  "jj-7418": {
+   "src": "jj content/IMG_7418.MOV",
+   "w": 720
+  },
+  "jj-7419": {
+   "src": "jj content/IMG_7419.MOV",
+   "w": 720
+  },
+  "jj-7420": {
+   "src": "jj content/IMG_7420.MOV",
+   "w": 720
+  },
+  "jj-7779": {
+   "src": "jj content/IMG_7779.MOV",
+   "w": 720
+  },
+  "nilo-reel": {
+   "src": "nilo academy - inglix/D9852702-3A14-4B7E-BB08-E4358E7B3A65.mp4",
+   "rot": "transpose=2,"
+  },
+  "tj-hardknocks": {
+   "src": "tj beggining - social media strategy/tj video with school of hard knocks edited by me david.mp4",
+   "t": 23
+  },
+  "yo-screen-prep": {
+   "src": "yobody/large screen preparation video.MOV",
+   "w": 720
+  },
+  "yo-screen-night": {
+   "src": "yobody/section of yobody presentation playing on large screen at night.MOV",
+   "w": 720
+  },
+  "yo-party": {
+   "src": "yobody/video of the party.MOV",
+   "w": 720
+  }
+ },
+ "image": {
+  "ai-01": {
+   "src": "AI avatars and AI videos/AI Avatars System Sales Page.png"
+  },
+  "ai-02": {
+   "src": "AI avatars and AI videos/IMG_7720.HEIC"
+  },
+  "ai-03": {
+   "src": "AI avatars and AI videos/bonus course 1.png"
+  },
+  "ai-04": {
+   "src": "AI avatars and AI videos/bonus course 10 avatars.png"
+  },
+  "ai-05": {
+   "src": "AI avatars and AI videos/bonus course avatar clone.png"
+  },
+  "ai-06": {
+   "src": "AI avatars and AI videos/bonus course image.png"
+  },
+  "ai-07": {
+   "src": "AI avatars and AI videos/bonus ocurse avatar consistency.png"
+  },
+  "ai-08": {
+   "src": "AI avatars and AI videos/course image.png"
+  },
+  "ai-09": {
+   "src": "AI avatars and AI videos/sales page image.png"
+  },
+  "ai-10": {
+   "src": "AI avatars and AI videos/system overview simplified.png"
+  },
+  "ai-11": {
+   "src": "AI avatars and AI videos/system.PNG"
+  },
+  "eve-01": {
+   "src": "eve social media strategy/2abf6166-7d77-4ecb-b31a-a1f7a21a9fef.jpg"
+  },
+  "eve-02": {
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02 (1).jpeg"
+  },
+  "eve-03": {
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02.jpeg"
+  },
+  "eve-04": {
+   "src": "eve social media strategy/eve strategy.JPG"
+  },
+  "frag-01": {
+   "src": "fragance/calculos fragance 1.JPG"
+  },
+  "frag-02": {
+   "src": "fragance/calculos fragance 2.JPG"
+  },
+  "jj-01": {
+   "src": "jj content/IMG_7766.HEIC"
+  },
+  "nilo-01": {
+   "src": "nilo academy - inglix/5753AA0E-6D08-4A29-B651-ADF12C39B0BB.jpg"
+  },
+  "nilo-02": {
+   "src": "nilo academy - inglix/5f58a8df-0a77-450b-8367-ee0923849674.jpg"
+  },
+  "nilo-03": {
+   "src": "nilo academy - inglix/5fcef1ef-0f73-4219-b0b1-41eb81201aad.jpg"
+  },
+  "nilo-04": {
+   "src": "nilo academy - inglix/IMG_0789.PNG"
+  },
+  "nilo-05": {
+   "src": "nilo academy - inglix/IMG_1699.PNG"
+  },
+  "nilo-06": {
+   "src": "nilo academy - inglix/f23de1f3-3a09-4e1b-b9d0-9648353a620b.jpg"
+  },
+  "nilo-07": {
+   "src": "nilo academy - inglix/inicio web.jpg"
+  },
+  "nilo-08": {
+   "src": "nilo academy - inglix/instagram con 180 mil seguidores.jpeg"
+  },
+  "nilo-09": {
+   "src": "nilo academy - inglix/logo nuevo.PNG"
+  },
+  "nilo-10": {
+   "src": "nilo academy - inglix/logo viejo.jpg"
+  },
+  "nilo-11": {
+   "src": "nilo academy - inglix/penel de reels de instagram con reeels de cientos de miles de views.jpeg"
+  },
+  "nilo-12": {
+   "src": "nilo academy - inglix/profesores.jpg"
+  },
+  "nilo-13": {
+   "src": "nilo academy - inglix/tiktok con 160 mil seguidores.jpeg"
+  },
+  "pc-01": {
+   "src": "pcconfig/Capture1.JPG"
+  },
+  "pc-02": {
+   "src": "pcconfig/Capture2.JPG"
+  },
+  "pc-03": {
+   "src": "pcconfig/Capture3.JPG"
+  },
+  "pc-04": {
+   "src": "pcconfig/Capture4.JPG"
+  },
+  "pc-05": {
+   "src": "pcconfig/Capture5.JPG"
+  },
+  "pre-01": {
+   "src": "premier care/Screenshot 2026-12-27 at 16.14.25.png",
+   "blur": [
+    [
+     640,
+     824,
+     747,
+     849
+    ],
+    [
+     640,
+     910,
+     750,
+     928
+    ],
+    [
+     466,
+     839,
+     548,
+     858
+    ],
+    [
+     830,
+     824,
+     975,
+     849
+    ],
+    [
+     830,
+     910,
+     975,
+     928
+    ]
+   ],
+   "trim": [
+    236,
+    0,
+    1564,
+    928
+   ]
+  },
+  "pre-02": {
+   "src": "premier care/Screenshot 2026-12-27 at 16.14.40.png",
+   "trim": [
+    236,
+    0,
+    1564,
+    928
+   ]
+  },
+  "pre-03": {
+   "src": "premier care/Screenshot 2026-12-27 at 16.14.51.png",
+   "blur": [
+    [
+     612,
+     286,
+     724,
+     311
+    ],
+    [
+     612,
+     708,
+     720,
+     733
+    ],
+    [
+     612,
+     806,
+     718,
+     831
+    ],
+    [
+     374,
+     302,
+     468,
+     321
+    ],
+    [
+     374,
+     387,
+     468,
+     406
+    ],
+    [
+     374,
+     477,
+     468,
+     496
+    ],
+    [
+     374,
+     566,
+     468,
+     585
+    ],
+    [
+     374,
+     651,
+     468,
+     670
+    ],
+    [
+     374,
+     737,
+     468,
+     756
+    ],
+    [
+     374,
+     822,
+     468,
+     841
+    ],
+    [
+     374,
+     903,
+     468,
+     922
+    ]
+   ],
+   "trim": [
+    236,
+    0,
+    1564,
+    928
+   ]
+  },
+  "pre-04": {
+   "src": "premier care/Screenshot 2026-12-27 at 16.15.14.png",
+   "blur": [
+    [
+     326,
+     543,
+     436,
+     585
+    ],
+    [
+     326,
+     670,
+     438,
+     712
+    ],
+    [
+     326,
+     797,
+     436,
+     839
+    ],
+    [
+     322,
+     515,
+     500,
+     542
+    ],
+    [
+     322,
+     642,
+     500,
+     669
+    ],
+    [
+     322,
+     769,
+     500,
+     796
+    ],
+    [
+     322,
+     896,
+     500,
+     926
+    ]
+   ],
+   "trim": [
+    236,
+    0,
+    1564,
+    928
+   ]
+  },
+  "pre-05": {
+   "src": "premier care/Screenshot 2026-12-27 at 16.15.44.png",
+   "blur": [
+    [
+     326,
+     367,
+     436,
+     408
+    ],
+    [
+     326,
+     494,
+     438,
+     536
+    ],
+    [
+     414,
+     622,
+     486,
+     640
+    ],
+    [
+     314,
+     660,
+     384,
+     679
+    ],
+    [
+     322,
+     339,
+     500,
+     366
+    ],
+    [
+     322,
+     466,
+     500,
+     493
+    ]
+   ],
+   "trim": [
+    236,
+    0,
+    1564,
+    928
+   ]
+  },
+  "pre-06": {
+   "src": "premier care/Screenshot 2026-12-27 at 16.15.55.png",
+   "blur": [
+    [
+     300,
+     774,
+     416,
+     816
+    ],
+    [
+     300,
+     864,
+     418,
+     906
+    ],
+    [
+     298,
+     747,
+     480,
+     773
+    ],
+    [
+     298,
+     837,
+     480,
+     863
+    ]
+   ],
+   "trim": [
+    236,
+    0,
+    1564,
+    928
+   ]
+  },
+  "pre-07": {
+   "src": "premier care/Screenshot 2026-12-27 at 16.16.11.png",
+   "trim": [
+    236,
+    0,
+    1564,
+    928
+   ]
+  },
+  "pre-08": {
+   "src": "premier care/Screenshot 2026-12-27 at 16.16.21.png",
+   "trim": [
+    236,
+    0,
+    1564,
+    928
+   ]
+  },
+  "pre-09": {
+   "src": "premier care/Screenshot 2026-12-27 at 16.17.53.png",
+   "blur": [
+    [
+     638,
+     827,
+     745,
+     850
+    ],
+    [
+     466,
+     842,
+     546,
+     860
+    ],
+    [
+     830,
+     824,
+     975,
+     850
+    ],
+    [
+     830,
+     908,
+     975,
+     928
+    ]
+   ],
+   "trim": [
+    234,
+    0,
+    1566,
+    928
+   ]
+  },
+  "pre-10": {
+   "src": "premier care/premier project costs excel screenshot.JPG"
+  },
+  "rickey-01": {
+   "src": "rickey tiktok shop/course slide 1.png"
+  },
+  "rickey-02": {
+   "src": "rickey tiktok shop/course slide 2.png"
+  },
+  "rickey-03": {
+   "src": "rickey tiktok shop/offer stack.png"
+  },
+  "rickey-04": {
+   "src": "rickey tiktok shop/rickey sales page 1.JPG"
+  },
+  "rickey-05": {
+   "src": "rickey tiktok shop/rickey sales page 2 mobile checkout.JPG"
+  },
+  "rickey-06": {
+   "src": "rickey tiktok shop/rickey sales page mobile 1.JPG"
+  },
+  "rickey-07": {
+   "src": "rickey tiktok shop/rickey sales page upsell mobile.JPG"
+  },
+  "supp-01": {
+   "src": "supplements sales/hormone focus landing page 2.JPG"
+  },
+  "supp-02": {
+   "src": "supplements sales/hormone focus landing page.JPG"
+  },
+  "supp-03": {
+   "src": "supplements sales/hormone focus sales page mobile.JPG"
+  },
+  "tj-01": {
+   "src": "tj beggining - social media strategy/2fc0669f-763d-4e94-a312-8543b9f285a4.jpg"
+  },
+  "tj-02": {
+   "src": "tj beggining - social media strategy/545c102a-1336-41c8-bdca-ebc62f9be60e.jpg"
+  },
+  "tj-03": {
+   "src": "tj beggining - social media strategy/60b198d8-55e3-4f1c-97a0-e3339c1fe7a3.jpg"
+  },
+  "tj-04": {
+   "src": "tj beggining - social media strategy/Capture5.JPG"
+  },
+  "tj-05": {
+   "src": "tj beggining - social media strategy/WhatsApp Image 2026-12-27 at 15.48.54.jpeg"
+  },
+  "tj-06": {
+   "src": "tj beggining - social media strategy/e4c7984e-cd28-4668-a5ab-0c434837d637.jpg"
+  },
+  "yo-01": {
+   "src": "yobody/BEGGININGS DIAGRAM 2 SYSTEM DESIGN.jpg"
+  },
+  "yo-02": {
+   "src": "yobody/WhatsApp Image 2026-12-27 at 17.04.59 (1).jpeg"
+  },
+  "yo-03": {
+   "src": "yobody/WhatsApp Image 2026-12-27 at 17.04.59.jpeg"
+  },
+  "yo-04": {
+   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.00 (1).jpeg"
+  },
+  "yo-05": {
+   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.00 (2).jpeg",
+   "blur": [
+    [
+     145,
+     752,
+     705,
+     988
+    ],
+    [
+     145,
+     1040,
+     700,
+     1082
+    ],
+    [
+     145,
+     1098,
+     705,
+     1238
+    ]
+   ],
+   "cell": 20
+  },
+  "yo-06": {
+   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.00 (3).jpeg"
+  },
+  "yo-07": {
+   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.00.jpeg"
+  },
+  "yo-08": {
+   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.01 (1).jpeg"
+  },
+  "yo-09": {
+   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.01.jpeg",
+   "blur": [
+    [
+     225,
+     818,
+     607,
+     866
+    ]
+   ],
+   "cell": 20
+  },
+  "yo-10": {
+   "src": "yobody/begginings - diagram.jpg"
+  },
+  "yo-11": {
+   "src": "yobody/jj sales page 1.png"
+  },
+  "yo-12": {
+   "src": "yobody/jj sales page 2.png"
+  },
+  "yo-13": {
+   "src": "yobody/yobody internal dashboard 2.JPG"
+  },
+  "yo-14": {
+   "src": "yobody/yobody internal dashboard 3.JPG",
+   "blur": [
+    [
+     730,
+     264,
+     858,
+     866
+    ],
+    [
+     1700,
+     272,
+     1798,
+     866
+    ]
+   ]
+  },
+  "yo-15": {
+   "src": "yobody/yobody internal dashboard.JPG"
+  },
+  "yo-16": {
+   "src": "yobody/yobody website home.JPG"
+  },
+  "yo-17": {
+   "src": "yobody/yobody website scroll.JPG"
+  }
+ }
+}
