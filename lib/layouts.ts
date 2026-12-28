@@ -1,11 +1,10 @@
 import type { Card, Layout } from "@/content/scenes";
 
-export type Pose = { xPercent: -50; yPercent: -50; x: number; y: number; scale: number; rotation: number; rotationY: number; z: number; opacity: number; zIndex: number };
+export type Pose = { x: number; y: number; scale: number; rotation: number; rotationY: number; z: number; autoAlpha: number; zIndex: number };
 export type Box = { w: number; h: number };
 /** Zona central, entre cabecera y línea de tiempo. top y n: solo en la portada, dónde acaba el texto y cuántas cartas hay. */
 export type Area = { W: number; H: number; top?: number; n?: number };
 
-const C = { xPercent: -50, yPercent: -50 } as const;
 const TEXT = 0.31; // el texto ocupa este ancho a la izquierda
 
 /** Arco de la portada: entre el botón y la línea de tiempo, con sitio encima para el bocadillo de la carta que sube. */
@@ -25,7 +24,7 @@ export function baseSize(card: Card, a: Area): Box {
 
 /** El mazo recogido: abajo en el centro, las cartas casi alineadas. */
 export function deck(i: number, b: Box, a: Area): Pose {
-  return { ...C, x: (i % 3) * 5 - 5, y: a.H * 0.72, scale: (a.H * 0.42) / b.h, rotation: ((i * 37) % 13) - 6, rotationY: 0, z: 0, opacity: 1, zIndex: 20 - i };
+  return { x: (i % 3) * 5 - 5, y: a.H * 0.72, scale: (a.H * 0.42) / b.h, rotation: ((i * 37) % 13) - 6, rotationY: 0, z: 0, autoAlpha: 1, zIndex: 20 - i };
 }
 
 /** Posición de cada carta. El origen es el centro de la zona central. */
@@ -33,7 +32,7 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
   const b = cards.map((k) => baseSize(k, a));
   const n = cards.length;
   const left = -a.W / 2 + a.W * TEXT;
-  const base = { ...C, rotation: 0, rotationY: 0, z: 0, opacity: 1 };
+  const base = { rotation: 0, rotationY: 0, z: 0, autoAlpha: 1 };
 
   if (layout === "arco") {
     const { m, h, y } = arc(n, a), step = Math.min((a.W * 0.87 - h * 0.8) / (n - 1), h * 0.8 * 0.94);
@@ -52,7 +51,7 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
     const x0 = left + (room - (rel[r] - rel[l]) * g - ends * f) / 2 + (w[l] * k(l) * f) / 2;
     return b.map((s, i) => {
       const o = i - focus;
-      return { ...base, x: x0 + (rel[i] - rel[l]) * g, y: 0, scale: (h * f * k(i)) / s.h, rotationY: -o * 16, opacity: Math.abs(o) > 2 ? 0 : 1, zIndex: 20 - Math.abs(o) };
+      return { ...base, x: x0 + (rel[i] - rel[l]) * g, y: 0, scale: (h * f * k(i)) / s.h, rotationY: -o * 16, autoAlpha: Math.abs(o) > 2 ? 0 : 1, zIndex: 20 - Math.abs(o) };
     });
   }
   if (layout === "mano") {
@@ -61,7 +60,7 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
     const at = [{ x: -gap, y: a.H * 0.02, rotationY: 24, rotation: -4, k: 0.9, z: 0 }, { x: 0, y: -a.H * 0.02, rotationY: 0, rotation: 0, k: 1, z: 60 }, { x: gap, y: a.H * 0.02, rotationY: -24, rotation: 4, k: 0.9, z: 0 }, { x: gap * 1.9, y: -a.H * 0.02, rotationY: -20, rotation: 5, k: 0.72, z: -160 }];
     return b.map((s, i) => {
       const q = at[i - focus];
-      if (!q) return { ...base, x: i < focus ? -a.W / 2 - s.w * 0.6 : a.W, y: 0, scale: 0.9, rotation: i < focus ? -6 : 6, opacity: 0, zIndex: 5 };
+      if (!q) return { ...base, x: i < focus ? -a.W / 2 - s.w * 0.6 : a.W, y: 0, scale: 0.9, rotation: i < focus ? -6 : 6, autoAlpha: 0, zIndex: 5 };
       return { ...base, x: cx + q.x, y: q.y, z: q.z, rotation: q.rotation, rotationY: q.rotationY, scale: (h * q.k) / s.h, zIndex: 20 - Math.abs(i - focus - 1) };
     });
   }
@@ -71,7 +70,7 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
       const o = (i - focus + n) % n;
       const h = Math.min(a.H * 0.82, (a.W * 0.36 * s.h) / s.w);
       const w = (h * s.w) / s.h;
-      return { ...base, x: left + a.W * 0.03 + w / 2 + o * a.W * 0.15, y: -a.H * 0.03 + o * a.H * 0.075, scale: h / s.h, rotation: -4 + o * 3.5, opacity: o > 4 ? 0 : 1, zIndex: 20 - o };
+      return { ...base, x: left + a.W * 0.03 + w / 2 + o * a.W * 0.15, y: -a.H * 0.03 + o * a.H * 0.075, scale: h / s.h, rotation: -4 + o * 3.5, autoAlpha: o > 4 ? 0 : 1, zIndex: 20 - o };
     });
   }
   if (layout === "cuadricula") {
@@ -79,7 +78,7 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
     return b.map((s, i) => {
       const o = (i - focus + n) % n, k = Math.min(cw / s.w, ch / s.h);
       const col = o % cols, row = Math.floor(o / cols);
-      return { ...base, x: left + cw / 2 + col * (cw + gap), y: (row - 0.5) * (ch + gap), scale: k, opacity: o >= cols * rows ? 0 : 1, zIndex: 20 - o };
+      return { ...base, x: left + cw / 2 + col * (cw + gap), y: (row - 0.5) * (ch + gap), scale: k, autoAlpha: o >= cols * rows ? 0 : 1, zIndex: 20 - o };
     });
   }
   // fila: la enfocada entera y la siguiente asoma por el borde derecho, como en el wireframe
@@ -89,6 +88,6 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
   for (let i = focus; i < n; i++) { xs[i] = x + b[i].w / 2; x += b[i].w + gap; }
   return b.map((s, i) =>
     i < focus
-      ? { ...base, x: -a.W / 2 - s.w * 0.6 - (focus - i - 1) * 40, y: 0, scale: 0.9, rotation: -6, opacity: 0, zIndex: 5 }
+      ? { ...base, x: -a.W / 2 - s.w * 0.6 - (focus - i - 1) * 40, y: 0, scale: 0.9, rotation: -6, autoAlpha: 0, zIndex: 5 }
       : { ...base, x: xs[i], y: 0, scale: 1, zIndex: 20 - (i - focus) });
 }

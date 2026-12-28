@@ -9,7 +9,8 @@
   "sterrato": {
    "src": "AI avatars and AI videos/lamborgini sterrato full AI video.mp4",
    "t": 32,
-   "w": 810
+   "w": 720,
+   "crf": 29
   },
   "eve-1": {
    "src": "eve social media strategy/14_3.mp4"
@@ -75,7 +76,21 @@
   },
   "ad-2-corto": {
    "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
-   "t": 5.2
+   "t": 5.2,
+   "w": 540,
+   "crf": 27
+  },
+  "tj-corto": {
+   "src": "tj beggining - social media strategy/tj video with school of hard knocks edited by me david.mp4",
+   "t": 12,
+   "w": 540,
+   "crf": 28
+  },
+  "sterrato-corto": {
+   "src": "AI avatars and AI videos/lamborgini sterrato full AI video.mp4",
+   "t": 14,
+   "w": 540,
+   "crf": 29
   }
  },
  "image": {

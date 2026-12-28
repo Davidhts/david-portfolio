@@ -5,7 +5,9 @@ import { scenes, ui, type Lang } from "@/content/scenes";
 import { baseSize, deck, poses, type Area } from "@/lib/layouts";
 import { createStepper } from "@/lib/gestures";
 import { createHover } from "@/lib/hover";
+import { glide, put, stop } from "@/lib/mover";
 import { BASE } from "@/lib/base";
+import { guessPower, onPower, power, startWatch, watchPower } from "@/lib/power";
 import { Timeline } from "./Timeline";
 import { Words } from "./Words";
 
@@ -28,11 +30,16 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const dialog = useRef<HTMLDialogElement>(null);
   const moveRef = useRef<(d: 1 | -1) => boolean>(() => false);
   const lock = useRef<gsap.core.Tween | null>(null);
+  const playRef = useRef<() => void>(() => {});
+  const wait = useRef<gsap.core.Tween | null>(null);
 
   const scene = scenes[at.scene], step = scene.steps[at.step];
+  // las medidas se guardan: preguntarlas en mitad de un cambio obliga al navegador a recalcular toda la página
+  const box = useRef({ W: 0, H: 0 });
   const size = (): Area => {
-    const W = area.current!.clientWidth, H = area.current!.clientHeight, x = textEl.current, sc = scenes[live.current.at.scene];
-    return sc.kind === "inicio" && x ? { W, H, top: x.offsetTop + x.offsetHeight, n: sc.cards.length } : { W, H };
+    const m = box.current; if (!m.W) { m.W = area.current!.clientWidth; m.H = area.current!.clientHeight; }
+    const x = textEl.current, sc = scenes[live.current.at.scene];
+    return sc.kind === "inicio" && x ? { ...m, top: x.offsetTop + x.offsetHeight, n: sc.cards.length } : { ...m };
   };
   const cards = () => Array.from(cardsEl.current?.children ?? []) as HTMLElement[];
   const hold = (s: number) => { live.current.busy = true; lock.current?.kill(); lock.current = gsap.delayedCall(s, () => {
@@ -54,16 +61,15 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       const l = document.documentElement.lang as Lang;
       if (push) history[changes ? "pushState" : "replaceState"](null, "", urlOf(l, to));
     };
-    hold(changes ? 1.15 : 0.6);
-    const words = textEl.current!.querySelectorAll("[data-word],[data-fade]");
+    hold(changes ? 1.15 : 0.6); watchPower(changes ? 1.5 : 0.9);
     if (calm()) { commit(); return true; }
-    gsap.to(words, { y: -14 * L.dir, opacity: 0, filter: "blur(6px)", duration: changes ? 0.32 : 0.2, stagger: { amount: 0.08 }, ease: "power2.in", overwrite: true });
+    const tx = textEl.current!; tx.style.setProperty("--dir", String(L.dir)); tx.dataset.out = changes ? "lejos" : "cerca";
     if (!changes) { gsap.delayedCall(0.2, commit); return true; }
     // las cartas se recogen en un mazo y bajan
     const a = size(), list = cards(), sc = scenes[from.scene];
     list.forEach((el, i) => {
       const d = deck(i, baseSize(sc.cards[i], a), a);
-      gsap.to(el, { ...d, duration: 0.5, ease: "power3.inOut", overwrite: true });
+      stop(el); glide(el, d, { duration: 0.5, ease: "power3.inOut" });
     });
     gsap.delayedCall(0.52, commit);
     return true;
@@ -87,45 +93,45 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
     list.forEach((el, i) => {
       const b = baseSize(scene.cards[i], a), d = deck(i, b, a);
       el.style.width = `${b.w}px`; el.style.height = `${b.h}px`;
-      gsap.killTweensOf(el);
-      if (still) { gsap.set(el, { ...p[i] }); return; }
+      stop(el);
+      if (still) { put(el, p[i]); return; }
       if (intro) {
         // portada, como la referencia 2: sube una carta girada, se endereza y salen las demás de detrás
         const mid = i === step.focus, c = p[step.focus];
-        const tl = gsap.timeline();
         if (mid) {
-          gsap.set(el, { ...c, x: 0, y: a.H, rotation: -20, zIndex: 40 });
-          tl.to(el, { y: c.y - 14, duration: 1, ease: "power3.out" }, 0.2).to(el, { rotation: 0, duration: 0.8, ease: "power2.out" }, 0.45).to(el, { ...c, duration: 0.6, ease: "power3.out" }, 1.3);
+          put(el, { ...c, x: 0, y: a.H, rotation: -20, zIndex: 40 });
+          glide(el, { y: c.y - 14 }, { duration: 1, delay: 0.2, ease: "power3.out" });
+          glide(el, { rotation: 0 }, { duration: 0.8, delay: 0.45, ease: "power2.out" });
+          glide(el, { ...c }, { duration: 0.6, delay: 1.3, ease: "power3.out", overwrite: "auto" });
         } else {
-          gsap.set(el, { ...c, x: 0, scale: p[i].scale * 0.94, opacity: 0, zIndex: p[i].zIndex });
-          tl.set(el, { opacity: 1 }, 1.3).to(el, { ...p[i], duration: 0.75, ease: "back.out(1.15)" }, 1.3 + Math.abs(i - step.focus) * 0.03);
+          put(el, { ...c, x: 0, scale: p[i].scale * 0.94, autoAlpha: 0, zIndex: p[i].zIndex });
+          glide(el, { autoAlpha: 1 }, { duration: 0.01, delay: 1.3 });
+          const { autoAlpha: _, ...to } = p[i];
+          glide(el, to, { duration: 0.75, delay: 1.3 + Math.abs(i - step.focus) * 0.03, ease: "back.out(1.15)" });
         }
         return;
       }
       if (L.arrived) {
-        gsap.set(el, d);
-        gsap.to(el, { ...p[i], duration: 0.8, delay: Math.min(i, 6) * 0.035, ease: "power3.out" });
-      } else gsap.to(el, { ...p[i], duration: 0.75, ease: "power3.inOut" });
+        put(el, d);
+        glide(el, p[i], { duration: 0.8, delay: Math.min(i, 6) * 0.035, ease: "power3.out" });
+      } else glide(el, p[i], { duration: 0.75, ease: "power3.inOut" });
     });
-    // un vídeo solo se reproduce si su carta se ve
-    list.forEach((el, i) => {
-      const v = el.querySelector("video");
-      if (!v) return;
-      const q = p[i], w = baseSize(scene.cards[i], a).w * q.scale;
-      if (q.opacity && q.x - w / 2 < a.W / 2 && q.x + w / 2 > -a.W / 2) v.play().catch(() => {}); else v.pause();
-    });
-    const words = textEl.current!.querySelectorAll<HTMLElement>("[data-word]"), fades = textEl.current!.querySelectorAll("[data-fade]");
-    gsap.killTweensOf([...words, ...fades]);
-    if (still) gsap.set([...words, ...fades], { clearProps: "all" });
-    else {
-      const t0 = intro ? 0.35 : L.arrived ? 0.2 : 0;
-      gsap.fromTo(words, { y: 16, opacity: 0, rotation: 2, filter: "blur(4px)" }, { y: 0, opacity: 1, rotation: 0, filter: "blur(0px)", duration: 0.55, delay: t0, stagger: intro ? 0.05 : 0.022, ease: "power3.out", clearProps: "filter,transform" });
-      gsap.fromTo(fades, { opacity: 0, y: 8, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, delay: t0 + (intro ? 1.2 : 0.15), stagger: 0.08, ease: "power2.out", clearProps: "filter,transform" });
+    // un vídeo solo se reproduce si su carta se ve, y arranca cuando las cartas ya han llegado
+    playRef.current = () => {
+      const near = p.map((q, i) => ({ q, i, w: baseSize(scene.cards[i], a).w * q.scale })).filter(({ q, w }) => q.autoAlpha && q.x - w / 2 < a.W / 2 - 30 && q.x + w / 2 > -a.W / 2 + 30).map(({ i }) => i);
+      const vids = near.filter((i) => scene.cards[i].video), one = vids.includes(step.focus) ? step.focus : vids[0];
+      cards().forEach((el, i) => { const v = el.querySelector("video"); if (!v) return; if (power() ? i === one : near.includes(i)) v.play().catch(() => {}); else v.pause(); });
+    };
+    wait.current?.kill(); wait.current = gsap.delayedCall(still ? 0 : intro ? 2 : L.arrived ? 0.75 : 0.5, () => playRef.current());
+    if (!still) {
       gsap.fromTo(cardsEl.current!.querySelectorAll("[data-tag=fija]"), { scale: 0 }, { scale: 1, duration: 0.45, delay: intro ? 2.1 : 0.7, stagger: 0.1, ease: "back.out(2.4)" });
     }
     if (intro) hold(1.9);
     L.arrived = false;
   }, [at.scene, at.step]);
+
+  // la web mide el equipo y, si va justo, quita lo que más pesa
+  useEffect(() => { guessPower(); const a = startWatch(), b = onPower(() => playRef.current()); return () => { a(); b(); }; }, []);
 
   // las imágenes siguen al ratón; durante una transición se quedan quietas
   useEffect(() => {
@@ -137,10 +143,9 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   useEffect(() => {
     const on = () => {
       const a = size(), A = live.current.at, sc = scenes[A.scene], s = sc.steps[A.step], p = poses(s.layout, sc.cards, s.focus, a);
-      cards().forEach((el, i) => { const b = baseSize(sc.cards[i], a); gsap.killTweensOf(el); gsap.set(el, { width: b.w, height: b.h, ...p[i] }); });
+      cards().forEach((el, i) => { const b = baseSize(sc.cards[i], a); el.style.width = `${b.w}px`; el.style.height = `${b.h}px`; put(el, p[i]); });
     };
-    let w = area.current!.clientWidth, h = area.current!.clientHeight;
-    const ro = new ResizeObserver(() => { const n = size(); if (n.W !== w || n.H !== h) { w = n.W; h = n.H; on(); } });
+    const ro = new ResizeObserver(([e]) => { const m = box.current, W = Math.round(e.contentRect.width), H = Math.round(e.contentRect.height); if (W !== m.W || H !== m.H) { m.W = W; m.H = H; on(); } });
     ro.observe(area.current!);
     return () => ro.disconnect();
   }, []);
@@ -191,7 +196,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
 
   // deja cargadas las imágenes de la escena anterior y la siguiente
   useEffect(() => {
-    [at.scene + 1, at.scene - 1].forEach((i) => scenes[i]?.cards.forEach((k) => { new Image().src = `${BASE}/media/${k.m}.webp`; }));
+    [at.scene + 1, at.scene - 1].forEach((i) => scenes[i]?.cards.forEach((k) => { const im = new Image(); im.src = `${BASE}/media/${k.m}.webp`; im.decode().catch(() => {}); }));
   }, [at.scene]);
 
   const flip = () => {
@@ -206,6 +211,8 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
     ["sobre", ui.menu.sobre[lang], view === "sobre", () => setView("sobre")],
   ];
   const hero = scene.kind === "inicio";
+  // cuándo empiezan a entrar los textos y a qué ritmo; la animación es CSS para no cargar al procesador
+  const pace = hero && live.current.arrived && live.current.dir === 1 ? ["0.35s", "50ms", "1.55s"] : live.current.arrived ? ["0.2s", "22ms", "0.35s"] : ["0s", "22ms", "0.15s"];
 
   return (
     <main className={`panel ${scene.dark && view === "recorrido" ? "dark" : ""}`} style={{ "--c": scene.color } as React.CSSProperties}>
@@ -226,14 +233,14 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
             <figure key={k.m} className={k.w / k.h < 0.62 ? "card phone" : "card"} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">
               {k.video
-                ? <video src={`${BASE}/media/${k.m}.mp4`} poster={`${BASE}/media/${k.m}.webp`} muted loop playsInline preload="metadata" style={{ objectPosition: k.pos }} />
-                : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} style={{ objectPosition: k.pos }} />}
-              <span className="glare"><i /></span></div>
+                ? <video src={`${BASE}/media/${k.m}.mp4`} poster={`${BASE}/media/${k.m}.webp`} muted loop playsInline preload="none" style={{ objectPosition: k.pos }} />
+                : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} decoding="async" style={{ objectPosition: k.pos }} />}
+              </div>
               {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{scenes.find((s) => s.id === k.go)!.name[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>
             </figure>
           ))}
         </div>
-        <div ref={textEl} className="text" aria-live="polite" key={`${scene.id}-${at.step}`}>
+        <div ref={textEl} className="text" style={{ "--t0": pace[0], "--gap": pace[1], "--t1": pace[2] } as React.CSSProperties} aria-live="polite" key={`${scene.id}-${at.step}`}>
           {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.when[lang]}</span></p>}
           <Words as={at.step === 0 ? "h1" : "h2"} text={step.title[lang]} className="title" />
           <Words text={step.body[lang]} className="body" />
@@ -266,14 +273,15 @@ function Pill({ items }: { items: [string, string, boolean, () => void][] }) {
   const ref = useRef<HTMLElement>(null);
   const on = items.findIndex((i) => i[2]);
   const label = items.map((i) => i[1]).join();
+  const at = useRef<[number, number][]>([]);
+  const active = useRef(on); active.current = on;
+  const slide = () => { const [x, w] = at.current[active.current], p = ref.current!.querySelector<HTMLElement>("i")!; p.style.width = `${w}px`; p.style.transform = `translateX(${x}px)`; };
+  // se mide una vez por idioma; al cambiar de sección ya se sabe dónde va
   useIso(() => {
-    const put = () => {
-      const b = ref.current!.querySelectorAll("button")[on];
-      const p = ref.current!.querySelector<HTMLElement>("i")!;
-      p.style.width = `${b.offsetWidth}px`; p.style.transform = `translateX(${b.offsetLeft}px)`;
-    };
-    put(); document.fonts.ready.then(put);
-  }, [on, label]);
+    const measure = () => { if (!ref.current) return; at.current = Array.from(ref.current.querySelectorAll("button"), (b) => [b.offsetLeft, b.offsetWidth]); slide(); };
+    measure(); document.fonts.ready.then(measure);
+  }, [label]);
+  useIso(slide, [on]);
   return (
     <nav ref={ref} className="menu"><i />
       {items.map(([id, name, act, go]) => <button key={id} onClick={go} aria-current={act ? "page" : undefined}>{name}</button>)}

@@ -36,10 +36,10 @@ export const scenes: Scene[] = [
     // en orden de proyecto; tag = el bocadillo se ve siempre, si no, al pasar el ratón
     cards: [
       crop("i/nilo-06", 4, 5, { pos: "28% 50%", go: "nilo" }),
-      crop("v/tj-hardknocks", 4, 5, { pos: "50% 45%", go: "tj", tag: true }),
+      crop("v/tj-corto", 4, 5, { pos: "50% 45%", go: "tj", tag: true }),
       crop("i/pre-09", 4, 5, { pos: "9% 0%", go: "premier-care" }),
       crop("v/ad-2-corto", 4, 5, { pos: "50% 22%", go: "ia-video" }),
-      crop("v/sterrato", 4, 5, { go: "ia-video" }),
+      crop("v/sterrato-corto", 4, 5, { go: "ia-video" }),
       crop("i/yo-07", 4, 5, { pos: "50% 14%", go: "yobody", tag: true }),
       crop("i/rickey-06", 4, 5, { pos: "50% 26%", go: "game-tape" }),
     ],

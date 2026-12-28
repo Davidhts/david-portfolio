@@ -50,9 +50,6 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 .card img, .card video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r); outline: 1px solid transparent; background: var(--pill); box-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 1px 2px rgb(0 0 0 / .10), 0 18px 40px -14px rgb(0 0 0 / .28); }
 .tilt::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--r); box-shadow: 0 30px 50px -16px rgb(0 0 0 / .5); opacity: .002; transition: opacity .45s; }
 .card[data-over] .tilt::after { opacity: 1; }
-.glare { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; opacity: .002; transition: opacity .4s; }
-.card[data-over] .glare { opacity: 1; }
-.glare i { will-change: transform; position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px; background: radial-gradient(closest-side, rgb(255 255 255 / .07), transparent); }
 .dark .card img, .dark .card video { box-shadow: 0 0 0 1px rgb(255 255 255 / .09), 0 24px 60px -10px #000; }
 /* bocadillo encima de la carta, con su pico, como en la referencia 2 */
 .card figcaption { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 11px); transform-origin: 50% calc(100% + 9px); }
@@ -63,7 +60,13 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 
 /* el centrado de las cartas lo pone GSAP con xPercent: si se hace aquí, lo fija en píxeles y se descoloca */
 .text { position: absolute; z-index: 45; left: 28px; top: 50%; translate: 0 -50%; width: calc(31% - 60px); }
-.word { display: inline-block; will-change: transform; }
+.word { display: inline-block; animation: word .6s calc(var(--t0) + var(--i) * var(--gap)) cubic-bezier(.165, .84, .44, 1) backwards; }
+[data-fade] { animation: fade .5s var(--t1) cubic-bezier(.215, .61, .355, 1) backwards; }
+@keyframes word { from { opacity: 0; transform: translateY(16px) rotate(2deg); filter: blur(4px); } }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); filter: blur(8px); } }
+.text[data-out] :is(.word, [data-fade]) { animation: out .32s cubic-bezier(.55, .055, .675, .19) forwards; animation-delay: calc(min(var(--i, 8), 12) * 6ms); }
+.text[data-out=cerca] :is(.word, [data-fade]) { animation-duration: .16s; animation-delay: calc(min(var(--i, 8), 12) * 3ms); }
+@keyframes out { to { opacity: 0; transform: translateY(calc(var(--dir) * -14px)); filter: blur(6px); } }
 .em { font-family: var(--f-serif), serif; font-style: italic; font-weight: 400; letter-spacing: -.02em; font-size: 1.08em; }
 .eyebrow { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; margin-bottom: clamp(20px, 3.4vh, 34px); }
 .eyebrow b { display: flex; align-items: center; gap: 12px; font-size: clamp(21px, 1.75vw, 32px); line-height: 1.1; letter-spacing: -.025em; font-weight: 600; }
@@ -88,9 +91,8 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 .timeline::before, .timeline::after { content: ""; position: absolute; inset: -14px 0 0; background: linear-gradient(transparent, var(--panel) 26%); pointer-events: none; }
 .timeline::after { inset: -150px 0 0; z-index: -1; background: linear-gradient(transparent, var(--panel) 48%); opacity: 0; transition: opacity .35s; }
 .timeline:is([data-open], :has(.mark:focus-visible))::after { opacity: 1; }
-.tick, .ring, .year, .mark { position: absolute; left: 0; will-change: transform; }
-.tick { bottom: 40px; width: 1px; height: 14px; background: var(--ink); transform-origin: bottom; transition: background .5s; }
-.tick.major { height: 24px; }
+.ring, .year, .mark { position: absolute; left: 0; will-change: transform; }
+.ticks { position: absolute; left: 0; bottom: 40px; width: 100%; height: 56px; pointer-events: none; }
 .ring { bottom: 34px; width: 2px; height: 40px; margin-left: -1px; border-radius: 2px; background: var(--c); transform-origin: bottom; transition: background .5s; }
 .year { bottom: 14px; font-size: 13px; color: var(--soft); }
 .year b { display: block; translate: -50% 0; font-weight: 500; padding: 2px 9px; border-radius: 99px; border: 1px solid transparent; transition: color .4s, border-color .4s; }
@@ -119,3 +121,15 @@ dialog h2 { font: italic 400 48px/1 var(--f-serif); }
 dialog p { margin: 14px 0 26px; color: #6d6d72; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition-duration: .01s !important; } }
+
+/* equipos justos: fuera lo que obliga a redibujar sin parar */
+[data-ligera] .lift { animation: none; }
+[data-ligera] .tilt::after { display: none; }
+[data-ligera] .panel, [data-ligera] .panel * { transition-duration: .15s; }
+[data-ligera="2"] .card img, [data-ligera="2"] .card video { box-shadow: 0 0 0 1px rgb(0 0 0 / .09); }
+[data-ligera="2"] .tilt { transform: none; }
+[data-ligera] .word { animation-name: word-l; } [data-ligera] [data-fade] { animation-name: fade-l; }
+[data-ligera] .text[data-out] :is(.word, [data-fade]) { animation-name: out-l; }
+@keyframes word-l { from { opacity: 0; transform: translateY(16px) rotate(2deg); } }
+@keyframes fade-l { from { opacity: 0; transform: translateY(8px); } }
+@keyframes out-l { to { opacity: 0; transform: translateY(calc(var(--dir) * -14px)); } }
