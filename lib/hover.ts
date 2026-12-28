@@ -63,9 +63,10 @@ export function createHover(root: HTMLElement, ctx: () => { list: HTMLElement[];
     busy = !!t?.closest(".sound"); // sobre los mandos del vídeo la carta se queda quieta
     over = t?.closest<HTMLElement>(".card") ?? null;
     inZone = !!over || (!!t && root.contains(t) && !t.closest(".text") && x > r.left + r.width * 0.31);
+    root.toggleAttribute("data-near", inZone);
     if (inZone || awake) dirty = true;
   };
-  const leave = () => { over = null; inZone = false; dirty = true; };
+  const leave = () => { over = null; inZone = false; dirty = true; root.removeAttribute("data-near"); };
   root.addEventListener("pointermove", move); root.addEventListener("pointerleave", leave);
   gsap.ticker.add(tick);
   return () => { root.removeEventListener("pointermove", move); root.removeEventListener("pointerleave", leave); gsap.ticker.remove(tick); };

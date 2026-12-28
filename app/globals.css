@@ -113,8 +113,8 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 .timeline:is([data-open], :has(.mark:focus-visible)) .tip { opacity: 1; transition-delay: var(--d, 0s); }
 .timeline:is([data-open], :has(.mark:focus-visible)) .tip span { translate: -50% 0; }
 .timeline:is([data-open], :has(.mark:focus-visible)) .stem { opacity: .22; transition-delay: var(--d, 0s); }
-/* sobre fondos oscuros, las etiquetas siguen siendo claras: se leen mucho mejor */
-.dark .tip span { background: #f7f6f3; border-color: transparent; color: #0d0d0e; box-shadow: 0 6px 18px -4px rgb(0 0 0 / .55); }
+/* sobre fondos oscuros, las etiquetas van en gris claro, sin llegar a blanco */
+.dark .tip span { background: #c6c5c1; border-color: transparent; color: #0d0d0e; box-shadow: 0 6px 18px -4px rgb(0 0 0 / .55); }
 .panel .tip[data-hover] span { background: var(--c); border-color: var(--c); color: #fff; }
 .tip[data-hover] small { opacity: .9; }
 
@@ -190,6 +190,10 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 .sound:not([data-on]) input { padding: 0; }
 /* mientras se usa el sonido, la carta deja de flotar */
 .card:has(.sound:hover, .sound[data-on]) .lift { animation-play-state: paused; }
+
+/* vídeo principal: con el ratón cerca, o mientras suena, los de alrededor se oscurecen para no distraer */
+.cards[data-solo] .card:not(:has(.sound)) .tilt::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: var(--r); background: #0e0805; opacity: 0; transition: opacity .45s; }
+.center[data-near] .cards[data-solo] .tilt::before, .cards[data-solo]:has(.sound[data-on]) .tilt::before { opacity: .78 !important; }
 
 /* sello de Kickstarter, bajo el texto */
 .badge { display: inline-flex; align-items: center; gap: .75em; margin-top: 22px; padding: .5em 1.15em .5em .55em; border-radius: 14px; background: rgb(255 255 255 / .07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .13); font-weight: 600; font-size: clamp(14px, 1.08vw, 19px); line-height: 1.2; white-space: nowrap; }

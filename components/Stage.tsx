@@ -233,7 +233,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       </header>
 
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
-        <div ref={cardsEl} key={scene.id} className="cards">
+        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined}>
           {scene.cards.map((k, i) => (
             <figure key={k.m} className={k.w / k.h < 0.62 ? "card phone" : "card"} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">

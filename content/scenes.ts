@@ -64,10 +64,10 @@ export const scenes: Scene[] = [
   },
   {
     id: "fragance", kind: "proyecto", date: "2022-08", when: t("Verano de 2022", "Summer 2022"), name: t("Startup de perfumes", "Perfume startup"), brand: "Fragance", color: "#ad6628", dark: true, tone: "perfume", thumb: "v/frag-4",
-    cards: [c("v/frag-3"), c("v/frag-4", { sound: true }), c("v/frag-1"), c("i/frag-01"), c("v/frag-2"), c("i/frag-02")],
+    cards: [c("v/frag-3"), c("v/frag-4", { sound: true }), c("v/frag-1"), c("v/frag-2"), c("i/frag-01"), c("i/frag-02")],
     steps: [
       st("trailer", 1, t("Perfumes por *suscripción*", "Perfume by *subscription*"), t("Mi primera empresa, con mi mejor amigo: un perfume nuevo cada mes por 11,99 €.", "My first company, with my best friend: a new perfume every month for €11.99."), "kickstarter"),
-      st("fila", 3, t("Las cuentas, *una a una*", "Every number, *one by one*"), t("Aprendí a calcular márgenes, envíos y coste de los anuncios antes de vender.", "I learned to work out margins, shipping and ad costs before selling.")),
+      st("fila", 4, t("Las cuentas, *una a una*", "Every number, *one by one*"), t("Aprendí a calcular márgenes, envíos y coste de los anuncios antes de vender.", "I learned to work out margins, shipping and ad costs before selling.")),
     ],
   },
   {
