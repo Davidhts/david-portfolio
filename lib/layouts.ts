@@ -2,15 +2,23 @@ import type { Card, Layout } from "@/content/scenes";
 
 export type Pose = { xPercent: -50; yPercent: -50; x: number; y: number; scale: number; rotation: number; rotationY: number; z: number; opacity: number; zIndex: number };
 export type Box = { w: number; h: number };
-/** Zona central, entre cabecera y línea de tiempo. top: dónde acaba el texto en la portada. */
-export type Area = { W: number; H: number; top?: number };
+/** Zona central, entre cabecera y línea de tiempo. top y n: solo en la portada, dónde acaba el texto y cuántas cartas hay. */
+export type Area = { W: number; H: number; top?: number; n?: number };
 
 const C = { xPercent: -50, yPercent: -50 } as const;
 const TEXT = 0.31; // el texto ocupa este ancho a la izquierda
 
+/** Arco de la portada: entre el botón y la línea de tiempo, con sitio encima para el bocadillo de la carta que sube. */
+function arc(n: number, a: Area) {
+  const T = a.top ?? a.H * 0.4, tag = a.H > 560 ? 58 : 26, m = (n - 1) / 2;
+  const drop = 0.5 + m * m * 0.017 + 0.4 * Math.sin((m * 4 * Math.PI) / 180), h = Math.min((a.H - T - tag) / (drop + 0.585), a.W * 0.21);
+  return { m, h, y: (a.H / 2 - 6 - h * drop + T - a.H / 2 + tag + h * 0.585) / 2 };
+}
+
 /** Tamaño base de cada tarjeta: el que tiene enfocada en "fila", para que nunca se amplíe. */
 export function baseSize(card: Card, a: Area): Box {
   const r = card.w / card.h;
+  if (a.n) { const h = arc(a.n, a).h; return { w: h * r, h }; } // en la portada, a su tamaño real: si se dibujan grandes y se encogen, los bordes salen con dientes
   const h = Math.min(a.H * 0.9, (a.W * 0.55) / r);
   return { w: h * r, h };
 }
@@ -28,11 +36,9 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
   const base = { ...C, rotation: 0, rotationY: 0, z: 0, opacity: 1 };
 
   if (layout === "arco") {
-    // entre el botón y la línea de tiempo, con sitio encima para el bocadillo de la carta que sube
-    const T = a.top ?? a.H * 0.4, tag = a.H > 560 ? 58 : 26, h = Math.min((a.H - T - tag) / 1.26, a.W * 0.21);
-    const step = Math.min(a.W * 0.138, h * 0.8 * 0.94), low = a.H / 2 - 6 - h * 0.676, high = T - a.H / 2 + tag + h * 0.585, y = (low + high) / 2;
+    const { m, h, y } = arc(n, a), step = Math.min((a.W * 0.87 - h * 0.8) / (n - 1), h * 0.8 * 0.94);
     return b.map((s, i) => {
-      const o = i - (n - 1) / 2;
+      const o = i - m;
       return { ...base, x: o * step, y: y + o * o * h * 0.017, scale: h / s.h, rotation: o * 4, zIndex: 20 - Math.abs(o) };
     });
   }

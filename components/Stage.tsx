@@ -30,7 +30,10 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const lock = useRef<gsap.core.Tween | null>(null);
 
   const scene = scenes[at.scene], step = scene.steps[at.step];
-  const size = (): Area => ({ W: area.current!.clientWidth, H: area.current!.clientHeight, top: scenes[live.current.at.scene].kind === "inicio" && textEl.current ? textEl.current.offsetTop + textEl.current.offsetHeight : undefined });
+  const size = (): Area => {
+    const W = area.current!.clientWidth, H = area.current!.clientHeight, x = textEl.current, sc = scenes[live.current.at.scene];
+    return sc.kind === "inicio" && x ? { W, H, top: x.offsetTop + x.offsetHeight, n: sc.cards.length } : { W, H };
+  };
   const cards = () => Array.from(cardsEl.current?.children ?? []) as HTMLElement[];
   const hold = (s: number) => { live.current.busy = true; lock.current?.kill(); lock.current = gsap.delayedCall(s, () => {
     const L = live.current, q = L.queued;
@@ -226,7 +229,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
                 ? <video src={`${BASE}/media/${k.m}.mp4`} poster={`${BASE}/media/${k.m}.webp`} muted loop playsInline preload="metadata" style={{ objectPosition: k.pos }} />
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} style={{ objectPosition: k.pos }} />}
               <span className="glare"><i /></span></div>
-              {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{scenes.find((s) => s.id === k.go)!.name[lang]}</span></figcaption>}</div>
+              {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{scenes.find((s) => s.id === k.go)!.name[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>
             </figure>
           ))}
         </div>

@@ -11,7 +11,7 @@ const run = async (n, path, pts, wait = 4600) => {
   await p.close();
 };
 await Promise.all([
-  run("inicio", "", [[0.27, 0.66], [0.62, 0.66]]),
+  run("inicio", "", [[0.27, 0.66], [0.64, 0.66]]),
   run("linea", "yobody/", [[0.68, 0.92], [0.1, 0.92], [0.97, 0.92]]),
   run("pc1", "pcconfig/", [[0.8, 0.3]]),
   run("pc2", "pcconfig/?paso=2", [[0.55, 0.6]]),

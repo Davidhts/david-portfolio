@@ -36,23 +36,28 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 .cards { position: absolute; inset: 0; transform-style: preserve-3d; }
 .card { position: absolute; left: 50%; top: 50%; margin: 0; will-change: transform; }
 .lift, .tilt { position: absolute; inset: 0; will-change: transform; }
+/* flotan siempre un poco, cada una a su ritmo; usa translate para no chocar con el transform de GSAP */
+.lift { animation: float 6.5s ease-in-out infinite alternate; will-change: transform, translate; }
+.card:nth-child(3n + 2) .lift { animation-duration: 7.8s; animation-delay: -3.1s; }
+.card:nth-child(3n) .lift { animation-duration: 5.7s; animation-delay: -4.4s; }
+@keyframes float { from { translate: 0 calc(var(--f) * -1); } to { translate: 0 var(--f); } }
 /* casi invisibles y con un giro mínimo desde el principio: así el navegador ya las tiene preparadas y el primer paso del ratón no da un tirón */
 .tilt { transform: perspective(1500px) rotateX(.01deg); }
-.card { --r: 20px; }
+.card { --r: 20px; --f: 7px; }
 .card.phone { --r: 26px; }
-.hero .card { --r: 38px; cursor: pointer; }
+.hero .card { --r: 18px; --f: 3.5px; cursor: pointer; }
 .hero .card[data-over] { z-index: 60 !important; }
 .card img, .card video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r); outline: 1px solid transparent; background: var(--pill); box-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 1px 2px rgb(0 0 0 / .10), 0 18px 40px -14px rgb(0 0 0 / .28); }
-.tilt::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--r); box-shadow: 0 46px 80px -22px rgb(0 0 0 / .5); opacity: .002; transition: opacity .45s; }
+.tilt::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--r); box-shadow: 0 30px 50px -16px rgb(0 0 0 / .5); opacity: .002; transition: opacity .45s; }
 .card[data-over] .tilt::after { opacity: 1; }
 .glare { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; opacity: .002; transition: opacity .4s; }
 .card[data-over] .glare { opacity: 1; }
-.glare i { will-change: transform; position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px; background: radial-gradient(closest-side, rgb(255 255 255 / .22), transparent); }
+.glare i { will-change: transform; position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px; background: radial-gradient(closest-side, rgb(255 255 255 / .07), transparent); }
 .dark .card img, .dark .card video { box-shadow: 0 0 0 1px rgb(255 255 255 / .09), 0 24px 60px -10px #000; }
 /* bocadillo encima de la carta, con su pico, como en la referencia 2 */
-.card figcaption { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 20px); transform-origin: 50% calc(100% + 16px); }
-.card figcaption span { display: block; position: relative; translate: -50% 0; padding: .42em .85em .46em; border-radius: 99px; background: var(--t); color: #fff; font-weight: 600; font-size: 36px; line-height: 1.2; white-space: nowrap; }
-.card figcaption span::after { content: ""; position: absolute; left: 50%; top: calc(100% - 8px); width: 26px; height: 26px; margin-left: -13px; background: inherit; border-radius: 0 0 8px 0; rotate: 45deg; z-index: -1; scale: .8 1; }
+.card figcaption { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 11px); transform-origin: 50% calc(100% + 9px); }
+.card figcaption span { display: block; position: relative; translate: -50% 0; padding: .42em .85em .46em; border-radius: 99px; background: var(--t); color: #fff; font-weight: 600; font-size: 16px; line-height: 1.2; white-space: nowrap; }
+.card figcaption svg { position: absolute; left: 50%; top: calc(100% - 1px); width: 23px; height: 10px; margin-left: -11.5px; fill: var(--t); }
 .card figcaption[data-tag=ratón] { transform: scale(0); transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
 .card[data-over] figcaption[data-tag=ratón] { transform: scale(1); }
 

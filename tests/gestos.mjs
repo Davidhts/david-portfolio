@@ -1,5 +1,5 @@
 // Comprueba que un gesto es un paso, con rueda, panel táctil (con inercia) y teclado. Uso: node tests/gestos.mjs [parte]
-// Partes que pueden ir a la vez: tactil, tactil-atras, rueda, rueda3, teclas-atras, teclas, linea. Aparte y sola, para que la medida valga: fluidez
+// Partes que pueden ir a la vez (dos o tres como mucho: con más, el equipo se satura y salen fallos falsos): tactil, tactil-atras, rueda, rueda3, teclas-atras, teclas, linea. Aparte y sola, para que la medida valga: fluidez
 const parte = process.argv[2] ?? "todo", toca = (n) => parte === "todo" || parte === n;
 import { chromium } from "playwright";
 const b = await chromium.launch({ channel: "chrome", headless: !process.argv.includes("--ver"), args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-features=CalculateNativeWinOcclusion"] });
