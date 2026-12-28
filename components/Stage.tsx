@@ -95,7 +95,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
     const intro = L.arrived && at.scene === 0 && L.dir === 1 && !still;
     list.forEach((el, i) => {
       const b = baseSize(scene.cards[i], a), d = deck(i, b, a);
-      el.style.width = `${b.w}px`; el.style.height = `${b.h}px`;
+      el.style.width = `${b.w}px`; el.style.height = `${b.h}px`; el.style.setProperty("--cw", `${b.w}px`);
       stop(el);
       if (still) { put(el, p[i]); return; }
       if (intro) {
@@ -146,7 +146,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   useEffect(() => {
     const on = () => {
       const a = size(), A = live.current.at, sc = scenes[A.scene], s = sc.steps[A.step], p = poses(s.layout, sc.cards, s.focus, a);
-      cards().forEach((el, i) => { const b = baseSize(sc.cards[i], a); el.style.width = `${b.w}px`; el.style.height = `${b.h}px`; put(el, p[i]); });
+      cards().forEach((el, i) => { const b = baseSize(sc.cards[i], a); el.style.width = `${b.w}px`; el.style.height = `${b.h}px`; el.style.setProperty("--cw", `${b.w}px`); put(el, p[i]); });
     };
     const ro = new ResizeObserver(([e]) => { const m = box.current, W = Math.round(e.contentRect.width), H = Math.round(e.contentRect.height); if (W !== m.W || H !== m.H) { m.W = W; m.H = H; on(); } });
     ro.observe(area.current!);
@@ -242,7 +242,6 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} decoding="async" style={{ objectPosition: k.pos }} />}
               {k.sound && <Sound lang={lang} active={i === step.focus && view === "recorrido"} />}
               </div>
-              {k.badge && <p className="badge"><svg viewBox="0 0 24 24" aria-hidden><path d="M7.168 0c-3.2 0-5.797 2.579-5.797 5.758v12.484C1.371 21.42 3.968 24 7.168 24c1.981 0 3.716-.978 4.768-2.479l.794.79c2.26 2.245 5.943 2.245 8.203 0a5.724 5.724 0 001.696-4.075 5.724 5.724 0 00-1.696-4.074l-2.182-2.168 2.182-2.156a5.724 5.724 0 001.696-4.074 5.724 5.724 0 00-1.696-4.074c-2.26-2.246-5.942-2.246-8.203 0l-.794.789A5.797 5.797 0 007.168 0Z" /></svg>{ui[k.badge][lang]}</p>}
               {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{(k.say ?? scenes.find((s) => s.id === k.go)!.name)[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>
             </figure>
           ))}
@@ -251,6 +250,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
           {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.brand && <>{scene.brand}<em /></>}{scene.when[lang]}</span></p>}
           <Words as={at.step === 0 ? "h1" : "h2"} text={step.title[lang]} className="title" />
           <Words text={step.body[lang]} className="body" />
+          {step.badge && <p data-fade className="badge"><svg viewBox="0 0 24 24" aria-hidden><path d="M7.168 0c-3.2 0-5.797 2.579-5.797 5.758v12.484C1.371 21.42 3.968 24 7.168 24c1.981 0 3.716-.978 4.768-2.479l.794.79c2.26 2.245 5.943 2.245 8.203 0a5.724 5.724 0 001.696-4.075 5.724 5.724 0 00-1.696-4.074l-2.182-2.168 2.182-2.156a5.724 5.724 0 001.696-4.074 5.724 5.724 0 00-1.696-4.074c-2.26-2.246-5.942-2.246-8.203 0l-.794.789A5.797 5.797 0 007.168 0Z" /></svg>{ui[step.badge][lang]}</p>}
           {hero && <button data-fade className="start" onClick={() => move(1)}>{ui.start[lang]}</button>}
           {scene.steps.length > 1 && <p data-fade className="dots" aria-label={`${at.step + 1} / ${scene.steps.length}`}>{scene.steps.map((_, i) => <i key={i} className={i === at.step ? "on" : ""} />)}</p>}
         </div>

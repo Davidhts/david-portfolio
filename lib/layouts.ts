@@ -55,12 +55,12 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
     });
   }
   if (layout === "trailer") {
-    // el vídeo principal en el centro, más grande, con sitio debajo para la tarjeta; uno a cada lado, algo por detrás
-    const room = a.W / 2 - 44 - left, r = b[focus].w / b[focus].h, k = 0.82, h = Math.min(a.H - 88, a.H * 0.9, room / (r * (1 + 2 * k * 0.98)));
+    // el vídeo principal en el centro, más grande; uno a cada lado, algo por detrás
+    const room = a.W / 2 - 44 - left, r = b[focus].w / b[focus].h, k = 0.82, h = Math.min(a.H * 0.92, room / (r * (1 + 2 * k * 0.98)));
     const w = h * r, cx = left + room / 2;
     return b.map((s, i) => {
       const o = i - focus, side = Math.abs(o) === 1;
-      return { ...base, x: cx + Math.sign(o) * w * (0.5 + k * 0.5 - 0.02) * Math.min(Math.abs(o), 2), y: -35, scale: (o ? h * k : h) / s.h, rotationY: -Math.sign(o) * 14, autoAlpha: o && !side ? 0 : 1, zIndex: 20 - Math.abs(o) };
+      return { ...base, x: cx + Math.sign(o) * w * (0.5 + k * 0.5 - 0.02) * Math.min(Math.abs(o), 2), y: 0, scale: (o ? h * k : h) / s.h, rotationY: -Math.sign(o) * 14, autoAlpha: o && !side ? 0 : 1, zIndex: 20 - Math.abs(o) };
     });
   }
   if (layout === "mano") {

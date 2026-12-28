@@ -5,8 +5,8 @@ export type L = Record<Lang, string>;
 export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer";
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume";
-export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean; badge?: "kickstarter" };
-export type Step = { layout: Layout; focus: number; title: L; body: L };
+export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean };
+export type Step = { layout: Layout; focus: number; title: L; body: L; badge?: "kickstarter" };
 export type Scene = {
   id: string;
   kind: "inicio" | "proyecto" | "vida" | "final";
@@ -34,7 +34,7 @@ const c = (m: string, extra: Partial<Card> = {}): Card => {
   return { m, w: s[0], h: s[1], video: m.startsWith("v/"), ...extra };
 };
 const crop = (m: string, w: number, h: number, extra: Partial<Card> = {}) => c(m, { w, h, ...extra });
-const st = (layout: Layout, focus: number, title: L, body: L): Step => ({ layout, focus, title, body });
+const st = (layout: Layout, focus: number, title: L, body: L, badge?: Step["badge"]): Step => ({ layout, focus, title, body, badge });
 
 // En los títulos, *esto* sale en cursiva con serifa.
 export const scenes: Scene[] = [
@@ -42,7 +42,7 @@ export const scenes: Scene[] = [
     id: "inicio", kind: "inicio", date: "2018-01", when: t("2018 a 2026", "2018 to 2026"), name: t("Inicio", "Home"), color: "#1d4ed8", thumb: "i/nilo-06",
     // en orden de proyecto; tag = el bocadillo se ve siempre, si no, al pasar el ratón
     cards: [
-      crop("i/nilo-06", 4, 5, { say: t("Academia de inglés online", "Online English academy"), pos: "28% 50%", go: "nilo" }),
+      crop("v/jj-corto", 4, 5, { pos: "50% 60%", go: "jj-smith" }),
       crop("v/tj-corto", 4, 5, { pos: "50% 45%", go: "tj" }),
       crop("i/pre-09", 4, 5, { pos: "9% 0%", go: "premier-care", tag: true }),
       crop("v/ad-2-corto", 4, 5, { say: t("Avatares con IA", "AI avatars"), pos: "50% 22%", go: "ia-video" }),
@@ -64,9 +64,9 @@ export const scenes: Scene[] = [
   },
   {
     id: "fragance", kind: "proyecto", date: "2022-08", when: t("Verano de 2022", "Summer 2022"), name: t("Startup de perfumes", "Perfume startup"), brand: "Fragance", color: "#ad6628", dark: true, tone: "perfume", thumb: "v/frag-4",
-    cards: [c("v/frag-3"), c("v/frag-4", { sound: true, badge: "kickstarter" }), c("v/frag-1"), c("i/frag-01"), c("v/frag-2"), c("i/frag-02")],
+    cards: [c("v/frag-3"), c("v/frag-4", { sound: true }), c("v/frag-1"), c("i/frag-01"), c("v/frag-2"), c("i/frag-02")],
     steps: [
-      st("trailer", 1, t("Perfumes por *suscripción*", "Perfume by *subscription*"), t("Mi primera empresa, con mi mejor amigo: un perfume nuevo cada mes por 11,99 €.", "My first company, with my best friend: a new perfume every month for €11.99.")),
+      st("trailer", 1, t("Perfumes por *suscripción*", "Perfume by *subscription*"), t("Mi primera empresa, con mi mejor amigo: un perfume nuevo cada mes por 11,99 €.", "My first company, with my best friend: a new perfume every month for €11.99."), "kickstarter"),
       st("fila", 3, t("Las cuentas, *una a una*", "Every number, *one by one*"), t("Aprendí a calcular márgenes, envíos y coste de los anuncios antes de vender.", "I learned to work out margins, shipping and ad costs before selling.")),
     ],
   },

@@ -83,6 +83,13 @@
    "w": 540,
    "crf": 27
   },
+  "jj-corto": {
+   "src": "jj content/IMG_7779.MOV",
+   "ss": 3.2,
+   "t": 5.8,
+   "w": 540,
+   "crf": 27
+  },
   "tj-corto": {
    "src": "tj beggining - social media strategy/tj video with school of hard knocks edited by me david.mp4",
    "t": 12,
@@ -191,7 +198,14 @@
    "src": "nilo academy - inglix/tiktok con 160 mil seguidores.jpeg"
   },
   "pc-01": {
-   "src": "pcconfig/Capture1.JPG"
+   "src": "pcconfig/web pcconfig 2.png",
+   "crop": [
+    16,
+    0,
+    3214,
+    1758
+   ],
+   "max": 2000
   },
   "pc-02": {
    "src": "pcconfig/Capture2.JPG"
