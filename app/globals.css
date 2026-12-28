@@ -35,20 +35,35 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 .center[data-hidden] { opacity: 0; pointer-events: none; }
 .cards { position: absolute; inset: 0; transform-style: preserve-3d; }
 .card { position: absolute; left: 50%; top: 50%; margin: 0; will-change: transform; }
-.card img, .card video { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; background: var(--pill); box-shadow: 0 1px 2px rgb(0 0 0 / .10), 0 18px 40px -14px rgb(0 0 0 / .28); }
-.card.phone img, .card.phone video { border-radius: 26px; }
-.hero .card img, .hero .card video { border-radius: 38px; }
+.lift, .tilt { position: absolute; inset: 0; will-change: transform; }
+/* casi invisibles y con un giro mínimo desde el principio: así el navegador ya las tiene preparadas y el primer paso del ratón no da un tirón */
+.tilt { transform: perspective(1500px) rotateX(.01deg); }
+.card { --r: 20px; }
+.card.phone { --r: 26px; }
+.hero .card { --r: 38px; cursor: pointer; }
+.hero .card[data-over] { z-index: 60 !important; }
+.card img, .card video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r); outline: 1px solid transparent; background: var(--pill); box-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 1px 2px rgb(0 0 0 / .10), 0 18px 40px -14px rgb(0 0 0 / .28); }
+.tilt::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--r); box-shadow: 0 46px 80px -22px rgb(0 0 0 / .5); opacity: .002; transition: opacity .45s; }
+.card[data-over] .tilt::after { opacity: 1; }
+.glare { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; opacity: .002; transition: opacity .4s; }
+.card[data-over] .glare { opacity: 1; }
+.glare i { will-change: transform; position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px; background: radial-gradient(closest-side, rgb(255 255 255 / .22), transparent); }
 .dark .card img, .dark .card video { box-shadow: 0 0 0 1px rgb(255 255 255 / .09), 0 24px 60px -10px #000; }
-.card figcaption { position: absolute; left: -9%; bottom: 13%; padding: .4em .85em; border-radius: 99px 99px 99px 5px; color: #fff; font-weight: 600; font-size: 28px; white-space: nowrap; }
+/* bocadillo encima de la carta, con su pico, como en la referencia 2 */
+.card figcaption { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 20px); transform-origin: 50% calc(100% + 16px); }
+.card figcaption span { display: block; position: relative; translate: -50% 0; padding: .42em .85em .46em; border-radius: 99px; background: var(--t); color: #fff; font-weight: 600; font-size: 36px; line-height: 1.2; white-space: nowrap; }
+.card figcaption span::after { content: ""; position: absolute; left: 50%; top: calc(100% - 8px); width: 26px; height: 26px; margin-left: -13px; background: inherit; border-radius: 0 0 8px 0; rotate: 45deg; z-index: -1; scale: .8 1; }
+.card figcaption[data-tag=ratón] { transform: scale(0); transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.card[data-over] figcaption[data-tag=ratón] { transform: scale(1); }
 
 /* el centrado de las cartas lo pone GSAP con xPercent: si se hace aquí, lo fija en píxeles y se descoloca */
-.card figcaption.right { left: auto; right: -9%; border-radius: 99px 99px 5px 99px; }
 .text { position: absolute; z-index: 45; left: 28px; top: 50%; translate: 0 -50%; width: calc(31% - 60px); }
 .word { display: inline-block; will-change: transform; }
 .em { font-family: var(--f-serif), serif; font-style: italic; font-weight: 400; letter-spacing: -.02em; font-size: 1.08em; }
-.eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin-bottom: 20px; font-size: 14px; font-weight: 600; }
-.eyebrow i { width: 9px; height: 9px; border-radius: 9px; background: var(--c); }
-.eyebrow span { color: var(--soft); font-weight: 400; }
+.eyebrow { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; margin-bottom: clamp(20px, 3.4vh, 34px); }
+.eyebrow b { display: flex; align-items: center; gap: 12px; font-size: clamp(21px, 1.75vw, 32px); line-height: 1.1; letter-spacing: -.025em; font-weight: 600; }
+.eyebrow i { flex: none; width: 13px; height: 13px; border-radius: 13px; background: var(--c); }
+.eyebrow span { padding: 7px 14px; border-radius: 99px; background: color-mix(in srgb, var(--c) 13%, var(--panel)); font-size: clamp(15px, 1.12vw, 19px); line-height: 1.2; font-weight: 500; }
 .title { font-size: clamp(32px, 3.55vw, 64px); line-height: 1.02; letter-spacing: -.045em; font-weight: 600; text-wrap: balance; }
 .body { margin-top: 20px; font-size: clamp(15px, 1.2vw, 20px); line-height: 1.45; color: var(--soft); max-width: 34ch; }
 .dots { display: flex; gap: 6px; margin-top: 28px; }
@@ -65,7 +80,9 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 .soon p { color: var(--soft); margin-bottom: 10px; }
 
 .timeline { position: relative; z-index: 48; overflow: visible; cursor: pointer; user-select: none; touch-action: pan-x; }
-.timeline::before { content: ""; position: absolute; inset: -14px 0 0; background: linear-gradient(transparent, var(--panel) 26%); transition: opacity .5s; }
+.timeline::before, .timeline::after { content: ""; position: absolute; inset: -14px 0 0; background: linear-gradient(transparent, var(--panel) 26%); pointer-events: none; }
+.timeline::after { inset: -150px 0 0; z-index: -1; background: linear-gradient(transparent, var(--panel) 48%); opacity: 0; transition: opacity .35s; }
+.timeline:is([data-open], :has(.mark:focus-visible))::after { opacity: 1; }
 .tick, .ring, .year, .mark { position: absolute; left: 0; will-change: transform; }
 .tick { bottom: 40px; width: 1px; height: 14px; background: var(--ink); transform-origin: bottom; transition: background .5s; }
 .tick.major { height: 24px; }
@@ -74,14 +91,22 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 .year b { display: block; translate: -50% 0; font-weight: 500; padding: 2px 9px; border-radius: 99px; border: 1px solid transparent; transition: color .4s, border-color .4s; }
 .year.on b { color: var(--ink); border-color: var(--ink); }
 .year:first-of-type b { translate: 0 0; }
-.mark { bottom: 78px; width: 46px; height: 32px; margin-left: -23px; transform-origin: bottom; }
+.mark { bottom: 78px; width: var(--mw, 46px); height: calc(var(--mw, 46px) * .7); margin-left: calc(var(--mw, 46px) / -2); transform-origin: bottom; }
 .mark img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 2px var(--panel), 0 3px 9px rgb(0 0 0 / .22); transition: box-shadow .3s; }
-.mark.vida { width: 32px; margin-left: -16px; }
+.mark.vida { width: calc(var(--mw, 46px) * .7); margin-left: calc(var(--mw, 46px) * -.35); }
 .mark.vida img { border-radius: 99px; }
 .mark[aria-current] img { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4.5px var(--c); }
-.mark .tip { position: absolute; left: 50%; bottom: calc(100% + 9px); translate: -50% 4px; display: grid; justify-items: center; padding: 7px 11px; border-radius: 11px; background: var(--ink); color: var(--panel); font-size: 9.5px; line-height: 1.3; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .18s, translate .25s; }
-.mark .tip small { opacity: .65; font-size: 8.5px; }
-.mark[data-hover] .tip, .mark:focus-visible .tip { opacity: 1; translate: -50% 0; }
+.tip, .stem { position: absolute; left: 0; bottom: 0; pointer-events: none; opacity: 0; transition: opacity .22s; transition-delay: 0s; }
+.stem { width: 1px; background: var(--ink); transform-origin: bottom; }
+.tip b, .tip small { display: block; }
+.tip span { display: block; translate: -50% 10px; padding: 6px 11px 7px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: center; white-space: nowrap; box-shadow: 0 4px 14px -4px rgb(0 0 0 / .16); transition: translate .4s cubic-bezier(.2, .9, .25, 1), background .2s, color .2s, border-color .2s; transition-delay: var(--d, 0s), 0s, 0s, 0s; }
+.tip b { font-size: 12.5px; line-height: 1.25; font-weight: 600; }
+.tip small { font-size: 11.5px; line-height: 1.25; opacity: .68; }
+.timeline:is([data-open], :has(.mark:focus-visible)) .tip { opacity: 1; transition-delay: var(--d, 0s); }
+.timeline:is([data-open], :has(.mark:focus-visible)) .tip span { translate: -50% 0; }
+.timeline:is([data-open], :has(.mark:focus-visible)) .stem { opacity: .22; transition-delay: var(--d, 0s); }
+.tip[data-hover] span { background: var(--c); border-color: var(--c); color: #fff; }
+.tip[data-hover] small { opacity: .9; }
 
 dialog { margin: auto; padding: 40px; border-radius: 26px; min-width: 380px; background: #fff; color: #0d0d0e; }
 dialog::backdrop { background: rgb(0 0 0 / .35); backdrop-filter: blur(8px); }

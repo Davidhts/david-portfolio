@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { scenes, ui, type Lang } from "@/content/scenes";
 import { baseSize, deck, poses, type Area } from "@/lib/layouts";
 import { createStepper } from "@/lib/gestures";
+import { createHover } from "@/lib/hover";
 import { BASE } from "@/lib/base";
 import { Timeline } from "./Timeline";
 import { Words } from "./Words";
@@ -29,7 +30,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const lock = useRef<gsap.core.Tween | null>(null);
 
   const scene = scenes[at.scene], step = scene.steps[at.step];
-  const size = (): Area => ({ W: area.current!.clientWidth, H: area.current!.clientHeight });
+  const size = (): Area => ({ W: area.current!.clientWidth, H: area.current!.clientHeight, top: scenes[live.current.at.scene].kind === "inicio" && textEl.current ? textEl.current.offsetTop + textEl.current.offsetHeight : undefined });
   const cards = () => Array.from(cardsEl.current?.children ?? []) as HTMLElement[];
   const hold = (s: number) => { live.current.busy = true; lock.current?.kill(); lock.current = gsap.delayedCall(s, () => {
     const L = live.current, q = L.queued;
@@ -90,10 +91,10 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
         const mid = i === step.focus, c = p[step.focus];
         const tl = gsap.timeline();
         if (mid) {
-          gsap.set(el, { ...c, y: a.H, rotation: -20, zIndex: 40 });
-          tl.to(el, { y: c.y, duration: 1, ease: "power3.out" }, 0.2).to(el, { rotation: 0, duration: 0.8, ease: "power2.out" }, 0.45).set(el, { zIndex: c.zIndex }, 1.35);
+          gsap.set(el, { ...c, x: 0, y: a.H, rotation: -20, zIndex: 40 });
+          tl.to(el, { y: c.y - 14, duration: 1, ease: "power3.out" }, 0.2).to(el, { rotation: 0, duration: 0.8, ease: "power2.out" }, 0.45).to(el, { ...c, duration: 0.6, ease: "power3.out" }, 1.3);
         } else {
-          gsap.set(el, { ...c, scale: p[i].scale * 0.94, opacity: 0, zIndex: p[i].zIndex });
+          gsap.set(el, { ...c, x: 0, scale: p[i].scale * 0.94, opacity: 0, zIndex: p[i].zIndex });
           tl.set(el, { opacity: 1 }, 1.3).to(el, { ...p[i], duration: 0.75, ease: "back.out(1.15)" }, 1.3 + Math.abs(i - step.focus) * 0.03);
         }
         return;
@@ -117,11 +118,17 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       const t0 = intro ? 0.35 : L.arrived ? 0.2 : 0;
       gsap.fromTo(words, { y: 16, opacity: 0, rotation: 2, filter: "blur(4px)" }, { y: 0, opacity: 1, rotation: 0, filter: "blur(0px)", duration: 0.55, delay: t0, stagger: intro ? 0.05 : 0.022, ease: "power3.out", clearProps: "filter,transform" });
       gsap.fromTo(fades, { opacity: 0, y: 8, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, delay: t0 + (intro ? 1.2 : 0.15), stagger: 0.08, ease: "power2.out", clearProps: "filter,transform" });
-      gsap.fromTo(cardsEl.current!.querySelectorAll("[data-tag]"), { scale: 0 }, { scale: 1, duration: 0.45, delay: intro ? 2.1 : 0.7, stagger: 0.1, ease: "back.out(2.4)" });
+      gsap.fromTo(cardsEl.current!.querySelectorAll("[data-tag=fija]"), { scale: 0 }, { scale: 1, duration: 0.45, delay: intro ? 2.1 : 0.7, stagger: 0.1, ease: "back.out(2.4)" });
     }
     if (intro) hold(1.9);
     L.arrived = false;
   }, [at.scene, at.step]);
+
+  // las imágenes siguen al ratón; durante una transición se quedan quietas
+  useEffect(() => {
+    if (calm()) return;
+    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", off: live.current.busy }));
+  }, []);
 
   // al cambiar el tamaño de la ventana, recolocar sin animar
   useEffect(() => {
@@ -213,16 +220,18 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
         <div ref={cardsEl} key={scene.id} className="cards">
           {scene.cards.map((k, i) => (
-            <figure key={k.m} className={k.w / k.h < 0.62 ? "card phone" : "card"} data-focus={i === step.focus || undefined}>
+            <figure key={k.m} className={k.w / k.h < 0.62 ? "card phone" : "card"} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
+              <div className="lift"><div className="tilt">
               {k.video
                 ? <video src={`${BASE}/media/${k.m}.mp4`} poster={`${BASE}/media/${k.m}.webp`} muted loop playsInline preload="metadata" style={{ objectPosition: k.pos }} />
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} style={{ objectPosition: k.pos }} />}
-              {k.tag && <figcaption data-tag className={i > step.focus ? "right" : ""} style={{ background: k.color }}>{k.tag[lang]}</figcaption>}
+              <span className="glare"><i /></span></div>
+              {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{scenes.find((s) => s.id === k.go)!.name[lang]}</span></figcaption>}</div>
             </figure>
           ))}
         </div>
         <div ref={textEl} className="text" aria-live="polite" key={`${scene.id}-${at.step}`}>
-          {!hero && <p data-fade className="eyebrow"><i />{scene.name[lang]}<span>{scene.when[lang]}</span></p>}
+          {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.when[lang]}</span></p>}
           <Words as={at.step === 0 ? "h1" : "h2"} text={step.title[lang]} className="title" />
           <Words text={step.body[lang]} className="body" />
           {hero && <button data-fade className="start" onClick={() => move(1)}>{ui.start[lang]}</button>}

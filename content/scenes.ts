@@ -2,8 +2,8 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo";
-export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: L; color?: string };
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano";
+export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string };
 export type Step = { layout: Layout; focus: number; title: L; body: L };
 export type Scene = {
   id: string;
@@ -33,16 +33,16 @@ const st = (layout: Layout, focus: number, title: L, body: L): Step => ({ layout
 export const scenes: Scene[] = [
   {
     id: "inicio", kind: "inicio", date: "2018-01", when: t("2018 a 2026", "2018 to 2026"), name: t("Inicio", "Home"), color: "#1d4ed8", thumb: "i/nilo-06",
+    // en orden de proyecto; tag = el bocadillo se ve siempre, si no, al pasar el ratón
     cards: [
-      crop("i/nilo-11", 4, 5, { pos: "50% 30%" }),
-      crop("i/tj-03", 4, 5, { tag: t("Estrategia", "Strategy"), color: "#e0a100" }),
-      crop("v/sterrato", 4, 5),
-      crop("i/nilo-06", 4, 5, { pos: "28% 50%" }),
-      crop("i/yo-16", 4, 5, { pos: "88% 40%", tag: t("Yobody", "Yobody"), color: "#e0673a" }),
-      crop("i/pre-09", 4, 5, { pos: "22% 0%" }),
-      crop("i/rickey-04", 4, 5, { pos: "78% 40%" }),
+      crop("i/nilo-06", 4, 5, { pos: "28% 50%", go: "nilo" }),
+      crop("v/tj-hardknocks", 4, 5, { pos: "50% 45%", go: "tj", tag: true }),
+      crop("i/pre-09", 4, 5, { pos: "9% 0%", go: "premier-care" }),
+      crop("v/ad-2-corto", 4, 5, { pos: "50% 22%", go: "ia-video" }),
+      crop("i/yo-07", 4, 5, { pos: "50% 14%", go: "yobody", tag: true }),
+      crop("i/rickey-06", 4, 5, { pos: "50% 26%", go: "game-tape" }),
     ],
-    steps: [st("arco", 3,
+    steps: [st("arco", 2,
       t("De mi primera línea de código a una IA que *te llama.*", "From my first line of code to AI that *calls you.*"),
       t("Soy David. Creo productos, sistemas de IA y el marketing que los vende.", "I'm David. I build products, AI systems and the marketing that sells them."))],
   },
@@ -51,7 +51,7 @@ export const scenes: Scene[] = [
     cards: ["i/pc-01", "i/pc-02", "i/pc-03", "i/pc-04", "i/pc-05"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("El primer *producto*", "The first *product*"), t("En el instituto hice a mano una web que te decía qué ordenador comprar.", "In high school I hand-coded a site that told you which PC to buy.")),
-      st("fila", 1, t("Tus juegos, *tu PC*", "Your games, *your PC*"), t("Elegías juegos, resolución y hercios, y salía una configuración con su presupuesto.", "You picked games, resolution and refresh rate, and got a build with its price.")),
+      st("mano", 1, t("Tus juegos, *tu PC*", "Your games, *your PC*"), t("Elegías juegos, resolución y hercios, y salía una configuración con su presupuesto.", "You picked games, resolution and refresh rate, and got a build with its price.")),
     ],
   },
   {
