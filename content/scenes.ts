@@ -14,6 +14,8 @@ export type Scene = {
   /** qué se hizo, para quien no conoce la marca; brand = cómo se llamaba de verdad */
   name: L;
   brand?: string;
+  /** la marca también se lee en la línea de tiempo */
+  known?: boolean;
   color: string;
   dark?: boolean;
   thumb: string;
@@ -37,13 +39,13 @@ export const scenes: Scene[] = [
     id: "inicio", kind: "inicio", date: "2018-01", when: t("2018 a 2026", "2018 to 2026"), name: t("Inicio", "Home"), color: "#1d4ed8", thumb: "i/nilo-06",
     // en orden de proyecto; tag = el bocadillo se ve siempre, si no, al pasar el ratón
     cards: [
-      crop("i/nilo-06", 4, 5, { pos: "28% 50%", go: "nilo" }),
+      crop("i/nilo-06", 4, 5, { say: t("Academia de inglés online", "Online English academy"), pos: "28% 50%", go: "nilo" }),
       crop("v/tj-corto", 4, 5, { pos: "50% 45%", go: "tj" }),
       crop("i/pre-09", 4, 5, { pos: "9% 0%", go: "premier-care", tag: true }),
       crop("v/ad-2-corto", 4, 5, { say: t("Avatares con IA", "AI avatars"), pos: "50% 22%", go: "ia-video" }),
       crop("v/sterrato-corto", 4, 5, { say: t("Vídeos con IA", "AI videos"), go: "ia-video" }),
       crop("i/yo-07", 4, 5, { pos: "50% 14%", go: "yobody", tag: true }),
-      crop("i/rickey-06", 4, 5, { pos: "50% 26%", go: "game-tape" }),
+      crop("i/rickey-06", 4, 5, { say: t("Marketing y ventas con IA", "AI marketing & sales"), pos: "50% 26%", go: "game-tape" }),
     ],
     steps: [st("arco", 3,
       t("De mi primera línea de código a una IA que *te llama.*", "From my first line of code to AI that *calls you.*"),
@@ -66,7 +68,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "nilo", kind: "proyecto", date: "2022-11", when: t("Noviembre de 2022", "November 2022"), name: t("Academia de inglés online", "Online English academy"), brand: "Nilo Academy", color: "#1f6fb2", thumb: "i/nilo-06",
+    id: "nilo", kind: "proyecto", date: "2022-11", when: t("Noviembre de 2022", "November 2022"), name: t("Plataforma de inglés online", "Online English platform"), brand: "Nilo Academy", color: "#1f6fb2", thumb: "i/nilo-06",
     cards: ["i/nilo-06", "i/nilo-07", "i/nilo-03", "v/nilo-reel", "i/nilo-11", "i/nilo-13", "i/nilo-08", "i/nilo-12", "i/nilo-09"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Una academia desde *mi mesa*", "An academy from *my desk*"), t("Monté una academia de inglés online: producto, contenido, ventas y equipo.", "I built an online English academy: product, content, sales and team.")),
@@ -77,7 +79,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "tj", kind: "proyecto", date: "2025-02", when: t("Febrero de 2025", "February 2025"), name: t("Estrategia de marca personal", "Personal brand strategy"), brand: "TJ Millionaire Mentor", color: "#c98a00", thumb: "i/tj-03",
+    id: "tj", kind: "proyecto", date: "2025-02", when: t("Febrero de 2025", "February 2025"), name: t("Estrategia de marca personal", "Personal brand strategy"), brand: "TJ Millionaire Mentor", known: true, color: "#9a6a00", thumb: "i/tj-03",
     cards: ["v/tj-hardknocks", "i/tj-03", "i/tj-01", "i/tj-02", "i/tj-05", "i/tj-04", "i/tj-06"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
@@ -87,7 +89,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Creación de contenido con IA", "AI content creation"), brand: "Eve Keita", color: "#7c6cf2", thumb: "i/eve-01",
+    id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Marca de contenido con IA", "AI content brand"), brand: "Eve Keita", color: "#6d5be8", thumb: "i/eve-01",
     cards: ["v/eve-1", "v/eve-2", "v/eve-3", "i/eve-03", "i/eve-02", "i/eve-04", "i/eve-01"].map((m) => c(m)),
     steps: [
       st("curvo", 1, t("Una marca de IA, *desde cero*", "An AI brand *from scratch*"), t("Estrategia, guiones, edición e imagen. Eve ponía la cámara y la voz.", "Strategy, scripts, editing and look. Eve brought the camera and the voice.")),
@@ -96,7 +98,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "premier-care", kind: "proyecto", date: "2025-08", when: t("Agosto de 2025", "August 2025"), name: t("IA para empresas", "AI for business"), brand: "Premier Care", color: "#3b73ea", thumb: "i/pre-09",
+    id: "premier-care", kind: "proyecto", date: "2025-08", when: t("Agosto de 2025", "August 2025"), name: t("IA para empresas", "AI for business"), brand: "Premier Care", color: "#3369e0", thumb: "i/pre-09",
     cards: ["i/pre-09", "i/pre-02", "i/pre-03", "i/pre-04", "i/pre-05", "i/pre-06", "i/pre-07", "i/pre-08"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Una agencia de cuidados, *con IA*", "A care agency, *with AI*"), t("Dirigí el proyecto entero: propuesta, venta, arquitectura y entrega.", "I led the whole project: proposal, sale, architecture and delivery.")),
@@ -107,12 +109,12 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "estados-unidos", kind: "vida", date: "2025-09", when: t("Septiembre de 2025", "September 2025"), name: t("Los Ángeles", "Los Angeles"), color: "#e5793b", thumb: "i/ai-02",
+    id: "estados-unidos", kind: "vida", date: "2025-09", when: t("Septiembre de 2025", "September 2025"), name: t("Los Ángeles", "Los Angeles"), color: "#bf5215", thumb: "i/ai-02",
     cards: [c("i/ai-02"), c("v/yo-party"), c("v/yo-screen-prep")],
     steps: [st("cascada", 0, t("Dos meses en *Los Ángeles*", "Two months in *Los Angeles*"), t("Me fui a vivir y trabajar con el equipo en Beverly Hills.", "I went to live and work with the team in Beverly Hills."))],
   },
   {
-    id: "jj-smith", kind: "proyecto", date: "2025-10", when: t("Otoño de 2025 y verano de 2026", "Autumn 2025 and summer 2026"), name: t("Marca y ventas de JJ Smith", "JJ Smith brand & sales"), color: "#b04bd1", thumb: "i/jj-01",
+    id: "jj-smith", kind: "proyecto", date: "2025-10", when: t("Otoño de 2025 y verano de 2026", "Autumn 2025 and summer 2026"), name: t("Marca y venta de suplementos", "Brand & supplement sales"), brand: "JJ Smith", known: true, color: "#a53fc7", thumb: "i/jj-01",
     cards: ["i/jj-01", "v/jj-7779", "v/jj-7420", "v/jj-7416", "v/jj-7419", "v/jj-7418", "i/supp-02", "i/supp-03", "i/supp-01"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("El plató, *en casa*", "The studio, *at home*"), t("Montamos los rodajes de JJ Smith, autora superventas del New York Times.", "We set up the shoots for JJ Smith, a New York Times bestselling author.")),
@@ -123,7 +125,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "ia-video", kind: "proyecto", date: "2025-11", when: t("Noviembre de 2025", "November 2025"), name: t("Vídeos y avatares con IA", "AI videos & avatars"), color: "#ff8a3d", dark: true, thumb: "v/sterrato",
+    id: "ia-video", kind: "proyecto", date: "2025-11", when: t("Noviembre de 2025", "November 2025"), name: t("Vídeos y avatares con IA", "AI videos & avatars"), color: "#d42a63", dark: true, thumb: "v/sterrato",
     cards: ["v/sterrato", "v/ad-1", "v/ad-2", "i/ai-11", "i/ai-08", "i/ai-01", "i/ai-07", "i/ai-04", "i/ai-05"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Nada de esto *se grabó*", "None of this *was filmed*"), t("Un anuncio de un Lamborghini Sterrato hecho entero con IA.", "A Lamborghini Sterrato ad made entirely with AI.")),
@@ -132,7 +134,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "yobody", kind: "proyecto", date: "2025-12", when: t("Finales de 2025", "Late 2025"), name: t("App de coaching con IA", "AI coaching app"), brand: "Yobody", color: "#e0673a", thumb: "i/yo-16",
+    id: "yobody", kind: "proyecto", date: "2025-12", when: t("Finales de 2025", "Late 2025"), name: t("App de coaching con IA", "AI coaching app"), brand: "Yobody", color: "#c94a1c", thumb: "i/yo-16",
     cards: ["i/yo-16", "i/yo-01", "i/yo-10", "i/yo-03", "i/yo-02", "i/yo-07", "i/yo-04", "i/yo-06", "i/yo-14", "i/yo-11", "i/yo-12", "v/yo-screen-night"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Un coach que *te llama*", "A coach that *calls you*"), t("Yobody crea el gemelo digital de un experto. Llama y escribe a cada cliente.", "Yobody builds an expert's digital twin. It calls and texts every client.")),
@@ -143,12 +145,12 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "republica-dominicana", kind: "vida", date: "2026-04", when: t("Abril de 2026", "April 2026"), name: t("República Dominicana", "Dominican Republic"), color: "#0f9d8a", thumb: "i/nilo-06",
+    id: "republica-dominicana", kind: "vida", date: "2026-04", when: t("Abril de 2026", "April 2026"), name: t("República Dominicana", "Dominican Republic"), color: "#0b7f70", thumb: "i/nilo-06",
     cards: [],
     steps: [st("fila", 0, t("Ocho meses en *el Caribe*", "Eight months in *the Caribbean*"), t("De abril a diciembre viví en República Dominicana. Aquí irán tus fotos.", "I lived in the Dominican Republic from April to December. Your photos go here."))],
   },
   {
-    id: "game-tape", kind: "proyecto", date: "2026-11", when: t("Noviembre de 2026", "November 2026"), name: t("Marketing y ventas con IA", "AI marketing & sales"), brand: "Game Tape", color: "#e11d1d", thumb: "i/rickey-04",
+    id: "game-tape", kind: "proyecto", date: "2026-11", when: t("Noviembre de 2026", "November 2026"), name: t("Marketing y productos digitales con IA", "AI marketing & digital products"), brand: "Game Tape", color: "#e11d1d", thumb: "i/rickey-04",
     cards: ["i/rickey-04", "i/rickey-06", "i/rickey-05", "i/rickey-07", "i/rickey-03", "i/rickey-01", "i/rickey-02"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Una página *en un día*", "One page, *one day*"), t("La web de venta de Rickey Brown, de cero a terminada el 20 de noviembre.", "Rickey Brown's sales page, from nothing to finished on November 20.")),

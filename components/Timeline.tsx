@@ -145,7 +145,7 @@ export function Timeline({ lang, active, onGo }: { lang: Lang; active: number; o
       {marks.slice(1).map(({ i }) => <i key={i} data-stem className="stem" />)}
       {marks.slice(1).map(({ i }) => (
         <div key={i} data-tip className="tip" aria-hidden style={{ "--c": scenes[i].color } as React.CSSProperties}>
-          <span><b>{scenes[i].name[lang]}</b><small>{scenes[i].when[lang]}</small></span>
+          <span><b>{scenes[i].name[lang]}</b><small>{scenes[i].known && `${scenes[i].brand} · `}{scenes[i].when[lang]}</small></span>
         </div>
       ))}
     </nav>
