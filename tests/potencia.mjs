@@ -13,7 +13,7 @@ const t0 = Date.now(); await p.goto(U + "/es/", { waitUntil: "load" }); console.
 console.log("entrada   ", await cuadros(3000)); await p.waitForTimeout(1500);
 console.log("quieta    ", await cuadros(1500), "| descargado", Math.round(kb), "KB", "| modo ligero:", await p.evaluate(() => document.documentElement.hasAttribute("data-ligera")));
 let m = cuadros(1800); await pasea(620); console.log("ratón     ", await m);
-for (const id of ["fragance", "ia-video", "yobody"]) { m = cuadros(1500); await p.evaluate((id) => document.querySelector(`[data-mark][href*="${id}"]`).click(), id); console.log("cambio    ", id, await m); m = cuadros(1800); await pasea(400); console.log("  3D      ", id, await m); }
+for (const id of (process.env.IDS ?? "fragance,ia-video,yobody").split(",")) { m = cuadros(1500); await p.evaluate((id) => document.querySelector(`[data-mark][href*="${id}"]`).click(), id); console.log("cambio    ", id, await m); m = cuadros(1800); await pasea(400); console.log("  3D      ", id, await m); }
 m = cuadros(1800); await pasea(820); console.log("línea     ", await m);
 console.log("modo ligero al final:", await p.evaluate(() => document.documentElement.hasAttribute("data-ligera")));
 await b.close();

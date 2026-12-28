@@ -1,0 +1,25 @@
+// Comprueba el botón de sonido del tráiler de perfumes. Uso: node tests/sonido.mjs [carpeta para capturas]
+import { chromium } from "playwright";
+const U = process.env.URL ?? "http://localhost:3200", out = process.argv[2];
+const b = await chromium.launch({ channel: "chrome" }), p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = []; p.on("pageerror", (e) => errs.push(e.message)); let bad = 0;
+const ok = (n, v, x = "") => { if (!v) bad++; console.log(v ? "bien " : "FALLO", n, x); };
+const v = () => p.evaluate(() => { const v = document.querySelector(".sound")?.parentElement.querySelector("video"); return v && { mudo: v.muted, t: +v.currentTime.toFixed(2), vol: +v.volume.toFixed(2), pausa: v.paused, dur: v.duration, bucle: v.loop, audio: v.webkitAudioDecodedByteCount }; });
+const pulsa = async () => { const r = await p.locator(".sound button").boundingBox(); await p.mouse.click(r.x + 24, r.y + r.height / 2); };
+const paso = () => new URL(p.url()).pathname + new URL(p.url()).search, foto = (n) => out && p.screenshot({ path: `${out}/${n}.png` });
+const abrir = async () => { await p.goto(U + "/es/fragance/"); await p.waitForTimeout(4500); };
+await abrir();
+let s = await v(); ok("empieza en silencio y en marcha", s.mudo && !s.pausa && s.t > 1, JSON.stringify(s));
+await pulsa(); await p.waitForTimeout(700); s = await v();
+ok("suena desde el principio", !s.mudo && s.t < 1.2 && s.vol === 0.8 && !s.pausa, JSON.stringify(s)); ok("lleva audio", s.audio > 0); ok("dura el tráiler entero", s.dur > 41);
+await p.waitForTimeout(400); await foto("s1"); ok("nada se desplaza", await p.evaluate(() => [...document.querySelectorAll("*")].every((e) => !e.scrollLeft || e.matches("input"))));
+const r = await p.locator(".sound input").boundingBox(); const ruta = paso();
+await p.mouse.move(r.x + r.width * 0.7, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width * 0.35, r.y + r.height / 2, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(500);
+s = await v(); ok("arrastrar baja el volumen", s.vol > 0.1 && s.vol < 0.5, s.vol);
+const antes = s.vol; await p.keyboard.press("ArrowRight"); await p.waitForTimeout(300); s = await v(); ok("flecha sube el volumen sin cambiar de sección", s.vol > antes && paso() === ruta, s.vol);
+await pulsa(); await p.waitForTimeout(600); s = await v(); ok("se silencia", s.mudo && !s.pausa && s.bucle);
+await p.waitForTimeout(1500); await pulsa(); await p.waitForTimeout(400); s = await v(); ok("al volver a activarlo, otra vez desde el principio", !s.mudo && s.t < 1 && s.vol > 0.1, JSON.stringify(s));
+await p.mouse.move(300, 200); await p.keyboard.press("Tab"); await p.evaluate(() => document.activeElement.blur()); await p.mouse.wheel(0, 100); await p.waitForTimeout(1200); s = await v(); ok("al pasar de parte se silencia", s.mudo && paso() !== ruta, paso());
+await abrir(); await pulsa(); await p.waitForTimeout(500); await p.evaluate(() => { document.querySelector(".sound").parentElement.querySelector("video").currentTime = 41.3; }); await p.waitForTimeout(2200); s = await v();
+ok("al acabar vuelve a empezar en silencio", s.mudo && !s.pausa && s.t < 3, JSON.stringify(s));
+console.log("fallos", bad, "errores", errs); await b.close();

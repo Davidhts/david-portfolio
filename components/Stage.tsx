@@ -8,6 +8,8 @@ import { createHover } from "@/lib/hover";
 import { glide, put, stop } from "@/lib/mover";
 import { BASE } from "@/lib/base";
 import { guessPower, onPower, power, startWatch, watchPower } from "@/lib/power";
+import { Backdrop } from "./Backdrop";
+import { Sound } from "./Sound";
 import { Timeline } from "./Timeline";
 import { Words } from "./Words";
 
@@ -55,6 +57,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
     if (from.scene === to.scene && from.step === to.step) return true;
     const changes = to.scene !== from.scene;
     L.dir = to.scene > from.scene || (!changes && to.step > from.step) ? 1 : -1;
+    dispatchEvent(new Event("silencio"));
     const commit = () => {
       L.arrived = changes;
       setAt(to);
@@ -178,6 +181,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       step((Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * m, e.timeStamp);
     };
     const key = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest?.("input")) return; // las flechas mueven el volumen
       if (dialog.current?.open || e.altKey || e.ctrlKey || e.metaKey) return;
       const on = (e.target as HTMLElement).closest?.("a,button");
       if (["ArrowDown", "ArrowRight", "PageDown"].includes(e.key) || (e.key === " " && !on)) { e.preventDefault(); move(1); }
@@ -186,7 +190,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       else if (e.key === "End") { e.preventDefault(); go({ scene: scenes.length - 1, step: 0 }); }
     };
     let y0: number | null = null;
-    const ts = (e: TouchEvent) => { y0 = (e.target as HTMLElement).closest(".timeline") ? null : e.touches[0].clientY; };
+    const ts = (e: TouchEvent) => { y0 = (e.target as HTMLElement).closest(".timeline, .sound") ? null : e.touches[0].clientY; };
     const te = (e: TouchEvent) => { if (y0 === null) return; const d = y0 - e.changedTouches[0].clientY; y0 = null; if (Math.abs(d) > 40) move(d > 0 ? 1 : -1); };
     const pop = () => { const to = read(); if (!go(to, false)) { live.current.arrived = true; setAt(to); } };
     addEventListener("wheel", wheel, { passive: false }); addEventListener("keydown", key); addEventListener("popstate", pop);
@@ -215,7 +219,8 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const pace = hero && live.current.arrived && live.current.dir === 1 ? ["0.35s", "50ms", "1.55s"] : live.current.arrived ? ["0.2s", "22ms", "0.35s"] : ["0s", "22ms", "0.15s"];
 
   return (
-    <main className={`panel ${scene.dark && view === "recorrido" ? "dark" : ""}`} style={{ "--c": scene.color } as React.CSSProperties}>
+    <main className={`panel ${view === "recorrido" ? `${scene.dark ? "dark" : ""} ${scene.tone ?? ""}` : ""}`} style={{ "--c": scene.color } as React.CSSProperties}>
+      <Backdrop tone={view === "recorrido" ? scene.tone : undefined} near={[scenes[at.scene - 1]?.tone, scene.tone, scenes[at.scene + 1]?.tone]} />
       <header>
         <a href={`${BASE}/${lang}/`} className={`logo logo-${logo}`} onClick={(e) => { e.preventDefault(); jump(0); }}>{logo === 1 ? "DAVID" : "David"}</a>
         <Pill items={menu} />
@@ -235,7 +240,9 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
               {k.video
                 ? <video src={`${BASE}/media/${k.m}.mp4`} poster={`${BASE}/media/${k.m}.webp`} muted loop playsInline preload="none" style={{ objectPosition: k.pos }} />
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} decoding="async" style={{ objectPosition: k.pos }} />}
+              {k.sound && <Sound lang={lang} active={i === step.focus && view === "recorrido"} />}
               </div>
+              {k.badge && <p className="badge"><svg viewBox="0 0 24 24" aria-hidden><path d="M7.168 0c-3.2 0-5.797 2.579-5.797 5.758v12.484C1.371 21.42 3.968 24 7.168 24c1.981 0 3.716-.978 4.768-2.479l.794.79c2.26 2.245 5.943 2.245 8.203 0a5.724 5.724 0 001.696-4.075 5.724 5.724 0 00-1.696-4.074l-2.182-2.168 2.182-2.156a5.724 5.724 0 001.696-4.074 5.724 5.724 0 00-1.696-4.074c-2.26-2.246-5.942-2.246-8.203 0l-.794.789A5.797 5.797 0 007.168 0Z" /></svg>{ui[k.badge][lang]}</p>}
               {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{(k.say ?? scenes.find((s) => s.id === k.go)!.name)[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>
             </figure>
           ))}

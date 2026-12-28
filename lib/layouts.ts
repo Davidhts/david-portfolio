@@ -54,6 +54,15 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
       return { ...base, x: x0 + (rel[i] - rel[l]) * g, y: 0, scale: (h * f * k(i)) / s.h, rotationY: -o * 16, autoAlpha: Math.abs(o) > 2 ? 0 : 1, zIndex: 20 - Math.abs(o) };
     });
   }
+  if (layout === "trailer") {
+    // el vídeo principal en el centro, más grande, con sitio debajo para la tarjeta; uno a cada lado, algo por detrás
+    const room = a.W / 2 - 44 - left, r = b[focus].w / b[focus].h, k = 0.82, h = Math.min(a.H - 88, a.H * 0.9, room / (r * (1 + 2 * k * 0.98)));
+    const w = h * r, cx = left + room / 2;
+    return b.map((s, i) => {
+      const o = i - focus, side = Math.abs(o) === 1;
+      return { ...base, x: cx + Math.sign(o) * w * (0.5 + k * 0.5 - 0.02) * Math.min(Math.abs(o), 2), y: -35, scale: (o ? h * k : h) / s.h, rotationY: -Math.sign(o) * 14, autoAlpha: o && !side ? 0 : 1, zIndex: 20 - Math.abs(o) };
+    });
+  }
   if (layout === "mano") {
     // tres cartas de pie, abiertas en 3D como una mano; la cuarta queda detrás y se sale por la derecha
     const h = a.H * 0.86, room = a.W / 2 - left, w = (b[focus].w / b[focus].h) * h, gap = Math.min(w * 1.04, (room - w) / 2.5), cx = left + w * 0.62 + gap;

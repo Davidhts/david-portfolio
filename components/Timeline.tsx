@@ -88,7 +88,8 @@ export function Timeline({ lang, active, onGo }: { lang: Lang; active: number; o
       const ends = W > 1350 ? [-1e9, -1e9] : [-1e9, -1e9, -1e9]; row = [];
       mk.forEach((n, k) => {
         const x = marks[+n.dataset.mark!].at * W, l = x - wide[k] / 2;
-        let r = ends.findIndex((e) => l >= e + GAP - 48);
+        // las de dos líneas van siempre arriba del todo, para no tapar a otras
+        let r = scenes[+n.dataset.mark!].known ? ends.length - 1 : ends.findIndex((e) => l >= e + GAP - 48);
         if (r < 0) r = ends.indexOf(Math.min(...ends));
         row[k] = r; ends[r] = Math.max(l, ends[r] + GAP) + wide[k];
       });
@@ -145,7 +146,7 @@ export function Timeline({ lang, active, onGo }: { lang: Lang; active: number; o
       {marks.slice(1).map(({ i }) => <i key={i} data-stem className="stem" />)}
       {marks.slice(1).map(({ i }) => (
         <div key={i} data-tip className="tip" aria-hidden style={{ "--c": scenes[i].color } as React.CSSProperties}>
-          <span><b>{scenes[i].name[lang]}</b><small>{scenes[i].known && `${scenes[i].brand} · `}{scenes[i].when[lang]}</small></span>
+          <span><b>{scenes[i].name[lang]}</b>{scenes[i].known && <b>{scenes[i].brand}</b>}<small>{scenes[i].when[lang]}</small></span>
         </div>
       ))}
     </nav>

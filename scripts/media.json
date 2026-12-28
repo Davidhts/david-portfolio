@@ -32,7 +32,10 @@
    "src": "fragance/tiktok_1_terminado.mp4"
   },
   "frag-4": {
-   "src": "fragance/trailer fragance premium.mp4"
+   "src": "fragance/trailer fragance premium.mp4",
+   "t": 43,
+   "audio": true,
+   "crf": 28
   },
   "jj-7416": {
    "src": "jj content/IMG_7416.MOV",

@@ -18,7 +18,7 @@ def video(item):
     tr = subprocess.run([FF.replace('ffmpeg.exe', 'ffprobe.exe'), '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_transfer', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout
     sdr = 'zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,' if ('b67' in tr or '2084' in tr) else ''
     vf = sdr + v.get("rot", "") + f"scale={w}:-2,fps=30,format=yuv420p"
-    r = subprocess.run([FF, '-y', '-v', 'error', *cut, '-i', src, '-an', '-map', '0:v:0', '-vf', vf, '-c:v', 'libx264', '-preset', 'medium',
+    r = subprocess.run([FF, '-y', '-v', 'error', *cut, '-i', src, *(['-map', '0:a:0', '-c:a', 'aac', '-b:a', '112k'] if v.get('audio') else ['-an']), '-map', '0:v:0', '-vf', vf, '-c:v', 'libx264', '-preset', 'medium',
                         '-crf', str(v.get('crf', 26)), '-movflags', '+faststart', '-map_metadata', '-1', out + '.mp4'], capture_output=True, text=True)
     p = subprocess.run([FF, '-y', '-v', 'error', '-ss', str(v.get('poster', 0.5)), '-i', out + '.mp4', '-frames:v', '1', out + '.webp'], capture_output=True, text=True)
     return name, os.path.getsize(out + '.mp4') // 1024 if os.path.exists(out + '.mp4') else 0, (r.stderr + p.stderr)[:300]

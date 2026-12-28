@@ -2,8 +2,10 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano";
-export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L };
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer";
+/** ambiente propio de un proyecto: colores y fondo */
+export type Tone = "codigo" | "perfume";
+export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean; badge?: "kickstarter" };
 export type Step = { layout: Layout; focus: number; title: L; body: L };
 export type Scene = {
   id: string;
@@ -14,10 +16,11 @@ export type Scene = {
   /** qué se hizo, para quien no conoce la marca; brand = cómo se llamaba de verdad */
   name: L;
   brand?: string;
-  /** la marca también se lee en la línea de tiempo */
+  /** la marca es la segunda línea del título en la línea de tiempo */
   known?: boolean;
   color: string;
   dark?: boolean;
+  tone?: Tone;
   thumb: string;
   cards: Card[];
   steps: Step[];
@@ -52,7 +55,7 @@ export const scenes: Scene[] = [
       t("Soy David. Creo productos, sistemas de IA y el marketing que los vende.", "I'm David. I build products, AI systems and the marketing that sells them."))],
   },
   {
-    id: "pcconfig", kind: "proyecto", date: "2018-07", when: t("Verano de 2018", "Summer 2018"), name: t("Configurador de PC gaming", "Gaming PC builder"), brand: "PcConfig", color: "#d92d20", thumb: "i/pc-01",
+    id: "pcconfig", kind: "proyecto", date: "2018-07", when: t("Verano de 2018", "Summer 2018"), name: t("Configurador de PC gaming", "Gaming PC builder"), brand: "PcConfig", color: "#d92d20", dark: true, tone: "codigo", thumb: "i/pc-01",
     cards: ["i/pc-01", "i/pc-02", "i/pc-03", "i/pc-04", "i/pc-05"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("El primer *producto*", "The first *product*"), t("En el instituto hice a mano una web que te decía qué ordenador comprar.", "In high school I hand-coded a site that told you which PC to buy.")),
@@ -60,11 +63,11 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "fragance", kind: "proyecto", date: "2022-08", when: t("Verano de 2022", "Summer 2022"), name: t("Startup de perfumes", "Perfume startup"), brand: "Fragance", color: "#8a5a2b", thumb: "v/frag-4",
-    cards: ["v/frag-4", "v/frag-3", "v/frag-1", "v/frag-2", "i/frag-01", "i/frag-02"].map((m) => c(m)),
+    id: "fragance", kind: "proyecto", date: "2022-08", when: t("Verano de 2022", "Summer 2022"), name: t("Startup de perfumes", "Perfume startup"), brand: "Fragance", color: "#ad6628", dark: true, tone: "perfume", thumb: "v/frag-4",
+    cards: [c("v/frag-3"), c("v/frag-4", { sound: true, badge: "kickstarter" }), c("v/frag-1"), c("i/frag-01"), c("v/frag-2"), c("i/frag-02")],
     steps: [
-      st("curvo", 1, t("Perfumes por *suscripción*", "Perfume by *subscription*"), t("Mi primera empresa, con mi mejor amigo: un perfume nuevo cada mes por 11,99 €.", "My first company, with my best friend: a new perfume every month for €11.99.")),
-      st("fila", 4, t("Las cuentas, *una a una*", "Every number, *one by one*"), t("Aprendí a calcular márgenes, envíos y coste de los anuncios antes de vender.", "I learned to work out margins, shipping and ad costs before selling.")),
+      st("trailer", 1, t("Perfumes por *suscripción*", "Perfume by *subscription*"), t("Mi primera empresa, con mi mejor amigo: un perfume nuevo cada mes por 11,99 €.", "My first company, with my best friend: a new perfume every month for €11.99.")),
+      st("fila", 3, t("Las cuentas, *una a una*", "Every number, *one by one*"), t("Aprendí a calcular márgenes, envíos y coste de los anuncios antes de vender.", "I learned to work out margins, shipping and ad costs before selling.")),
     ],
   },
   {
@@ -114,7 +117,7 @@ export const scenes: Scene[] = [
     steps: [st("cascada", 0, t("Dos meses en *Los Ángeles*", "Two months in *Los Angeles*"), t("Me fui a vivir y trabajar con el equipo en Beverly Hills.", "I went to live and work with the team in Beverly Hills."))],
   },
   {
-    id: "jj-smith", kind: "proyecto", date: "2025-10", when: t("Otoño de 2025 y verano de 2026", "Autumn 2025 and summer 2026"), name: t("Marca y venta de suplementos", "Brand & supplement sales"), brand: "JJ Smith", known: true, color: "#a53fc7", thumb: "i/jj-01",
+    id: "jj-smith", kind: "proyecto", date: "2025-10", when: t("Otoño de 2025", "Autumn 2025"), name: t("Marca y venta de suplementos", "Brand & supplement sales"), brand: "JJ Smith", known: true, color: "#a53fc7", thumb: "i/jj-01",
     cards: ["i/jj-01", "v/jj-7779", "v/jj-7420", "v/jj-7416", "v/jj-7419", "v/jj-7418", "i/supp-02", "i/supp-03", "i/supp-01"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("El plató, *en casa*", "The studio, *at home*"), t("Montamos los rodajes de JJ Smith, autora superventas del New York Times.", "We set up the shoots for JJ Smith, a New York Times bestselling author.")),
@@ -173,6 +176,10 @@ export const ui = {
   timeline: t("Línea de tiempo", "Timeline"),
   soon: t("Esta sección se construye en la fase 7.", "This section is built in phase 7."),
   contact: t("Aquí irán tu correo y tus enlaces.", "Your email and links go here."),
+  unmute: t("Activar sonido", "Play with sound"),
+  mute: t("Quitar sonido", "Mute"),
+  volume: t("Volumen", "Volume"),
+  kickstarter: t("Proyecto en Kickstarter", "Kickstarter project"),
   close: t("Cerrar", "Close"),
   back: t("Volver al recorrido", "Back to the journey"),
 };

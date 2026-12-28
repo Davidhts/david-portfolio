@@ -9,7 +9,7 @@ const near = gsap.utils.clamp(-1, 1);
  * .lift sube y separa, .tilt gira en 3D hacia el cursor. Así el área sensible no baila bajo el ratón.
  */
 export function createHover(root: HTMLElement, ctx: () => { list: HTMLElement[]; fan: boolean; off: boolean }) {
-  let x = 0, y = 0, over: HTMLElement | null = null, inZone = false, awake = false, was = false, dirty = false, last = -2, lit: HTMLElement | null = null;
+  let x = 0, y = 0, over: HTMLElement | null = null, inZone = false, awake = false, busy = false, was = false, dirty = false, last = -2, lit: HTMLElement | null = null;
 
   const rest = (list: HTMLElement[]) => list.forEach((el) => {
     soften(el, "lift", { x: 0, y: 0, scale: 1, rotation: 0 }, { duration: 0.7, ease: "power3.out" });
@@ -41,7 +41,7 @@ export function createHover(root: HTMLElement, ctx: () => { list: HTMLElement[];
       const max = fan ? 15 : gsap.utils.clamp(8, 17, 5600 / r.width);
       const far = own ? 1 : fan ? 0.25 : h < 0 ? 0.6 : 0.45;
       if (L < 2 && (own || fan || !L)) soften(el, "tilt", {
-        ry: near(own ? dx : (x - r.left - r.width / 2) / 600) * max * far, rx: -near(own ? dy : (y - r.top - r.height / 2) / 400) * max * 0.8 * far, far: 2.6 * Math.max(w, tall),
+        ry: own && busy ? 0 : near(own ? dx : (x - r.left - r.width / 2) / 600) * max * far, rx: own && busy ? 0 : -near(own ? dy : (y - r.top - r.height / 2) / 400) * max * 0.8 * far, far: 2.6 * Math.max(w, tall),
       }, { duration: 0.55, ease: "power3.out" });
       if (fan) {
         // portada: la carta se endereza y sube; las vecinas le hacen sitio. Basta con hacerlo al cambiar de carta
@@ -60,6 +60,7 @@ export function createHover(root: HTMLElement, ctx: () => { list: HTMLElement[];
   // la zona de los textos no cuenta: ahí las cartas descansan
   const look = (t: Element | null) => {
     const r = root.getBoundingClientRect();
+    busy = !!t?.closest(".sound"); // sobre los mandos del vídeo la carta se queda quieta
     over = t?.closest<HTMLElement>(".card") ?? null;
     inZone = !!over || (!!t && root.contains(t) && !t.closest(".text") && x > r.left + r.width * 0.31);
     if (inZone || awake) dirty = true;
