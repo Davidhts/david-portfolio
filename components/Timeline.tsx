@@ -85,10 +85,10 @@ export function Timeline({ lang, active, onGo }: { lang: Lang; active: number; o
     // reparte las etiquetas en filas: cada una, en la más baja donde menos pise
     measure.current = () => {
       wide = tips.map((n) => n.firstElementChild!.getBoundingClientRect().width);
-      const ends = [-1e9, -1e9, -1e9]; row = [];
+      const ends = W > 1350 ? [-1e9, -1e9] : [-1e9, -1e9, -1e9]; row = [];
       mk.forEach((n, k) => {
         const x = marks[+n.dataset.mark!].at * W, l = x - wide[k] / 2;
-        let r = ends.findIndex((e) => l >= e + GAP - 30);
+        let r = ends.findIndex((e) => l >= e + GAP - 48);
         if (r < 0) r = ends.indexOf(Math.min(...ends));
         row[k] = r; ends[r] = Math.max(l, ends[r] + GAP) + wide[k];
       });

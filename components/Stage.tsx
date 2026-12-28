@@ -236,12 +236,12 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
                 ? <video src={`${BASE}/media/${k.m}.mp4`} poster={`${BASE}/media/${k.m}.webp`} muted loop playsInline preload="none" style={{ objectPosition: k.pos }} />
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} decoding="async" style={{ objectPosition: k.pos }} />}
               </div>
-              {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{scenes.find((s) => s.id === k.go)!.name[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>
+              {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{(k.say ?? scenes.find((s) => s.id === k.go)!.name)[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>
             </figure>
           ))}
         </div>
         <div ref={textEl} className="text" style={{ "--t0": pace[0], "--gap": pace[1], "--t1": pace[2] } as React.CSSProperties} aria-live="polite" key={`${scene.id}-${at.step}`}>
-          {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.when[lang]}</span></p>}
+          {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.brand && <>{scene.brand}<em /></>}{scene.when[lang]}</span></p>}
           <Words as={at.step === 0 ? "h1" : "h2"} text={step.title[lang]} className="title" />
           <Words text={step.body[lang]} className="body" />
           {hero && <button data-fade className="start" onClick={() => move(1)}>{ui.start[lang]}</button>}

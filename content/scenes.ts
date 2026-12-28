@@ -3,7 +3,7 @@ import sizes from "./sizes.json";
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
 export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano";
-export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string };
+export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L };
 export type Step = { layout: Layout; focus: number; title: L; body: L };
 export type Scene = {
   id: string;
@@ -11,7 +11,9 @@ export type Scene = {
   /** AAAA-MM: coloca la escena en la línea de tiempo */
   date: string;
   when: L;
+  /** qué se hizo, para quien no conoce la marca; brand = cómo se llamaba de verdad */
   name: L;
+  brand?: string;
   color: string;
   dark?: boolean;
   thumb: string;
@@ -38,8 +40,8 @@ export const scenes: Scene[] = [
       crop("i/nilo-06", 4, 5, { pos: "28% 50%", go: "nilo" }),
       crop("v/tj-corto", 4, 5, { pos: "50% 45%", go: "tj", tag: true }),
       crop("i/pre-09", 4, 5, { pos: "9% 0%", go: "premier-care" }),
-      crop("v/ad-2-corto", 4, 5, { pos: "50% 22%", go: "ia-video" }),
-      crop("v/sterrato-corto", 4, 5, { go: "ia-video" }),
+      crop("v/ad-2-corto", 4, 5, { say: t("Avatares con IA", "AI avatars"), pos: "50% 22%", go: "ia-video" }),
+      crop("v/sterrato-corto", 4, 5, { say: t("Vídeos con IA", "AI videos"), go: "ia-video" }),
       crop("i/yo-07", 4, 5, { pos: "50% 14%", go: "yobody", tag: true }),
       crop("i/rickey-06", 4, 5, { pos: "50% 26%", go: "game-tape" }),
     ],
@@ -48,7 +50,7 @@ export const scenes: Scene[] = [
       t("Soy David. Creo productos, sistemas de IA y el marketing que los vende.", "I'm David. I build products, AI systems and the marketing that sells them."))],
   },
   {
-    id: "pcconfig", kind: "proyecto", date: "2018-07", when: t("Verano de 2018", "Summer 2018"), name: t("PcConfig", "PcConfig"), color: "#d92d20", thumb: "i/pc-01",
+    id: "pcconfig", kind: "proyecto", date: "2018-07", when: t("Verano de 2018", "Summer 2018"), name: t("Configurador de PC gaming", "Gaming PC builder"), brand: "PcConfig", color: "#d92d20", thumb: "i/pc-01",
     cards: ["i/pc-01", "i/pc-02", "i/pc-03", "i/pc-04", "i/pc-05"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("El primer *producto*", "The first *product*"), t("En el instituto hice a mano una web que te decía qué ordenador comprar.", "In high school I hand-coded a site that told you which PC to buy.")),
@@ -56,7 +58,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "fragance", kind: "proyecto", date: "2022-08", when: t("Verano de 2022", "Summer 2022"), name: t("Fragance", "Fragance"), color: "#8a5a2b", thumb: "v/frag-4",
+    id: "fragance", kind: "proyecto", date: "2022-08", when: t("Verano de 2022", "Summer 2022"), name: t("Startup de perfumes", "Perfume startup"), brand: "Fragance", color: "#8a5a2b", thumb: "v/frag-4",
     cards: ["v/frag-4", "v/frag-3", "v/frag-1", "v/frag-2", "i/frag-01", "i/frag-02"].map((m) => c(m)),
     steps: [
       st("curvo", 1, t("Perfumes por *suscripción*", "Perfume by *subscription*"), t("Mi primera empresa, con mi mejor amigo: un perfume nuevo cada mes por 11,99 €.", "My first company, with my best friend: a new perfume every month for €11.99.")),
@@ -64,7 +66,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "nilo", kind: "proyecto", date: "2022-11", when: t("Noviembre de 2022", "November 2022"), name: t("Nilo Academy", "Nilo Academy"), color: "#1f6fb2", thumb: "i/nilo-06",
+    id: "nilo", kind: "proyecto", date: "2022-11", when: t("Noviembre de 2022", "November 2022"), name: t("Academia de inglés online", "Online English academy"), brand: "Nilo Academy", color: "#1f6fb2", thumb: "i/nilo-06",
     cards: ["i/nilo-06", "i/nilo-07", "i/nilo-03", "v/nilo-reel", "i/nilo-11", "i/nilo-13", "i/nilo-08", "i/nilo-12", "i/nilo-09"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Una academia desde *mi mesa*", "An academy from *my desk*"), t("Monté una academia de inglés online: producto, contenido, ventas y equipo.", "I built an online English academy: product, content, sales and team.")),
@@ -85,7 +87,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Eve Keita", "Eve Keita"), color: "#7c6cf2", thumb: "i/eve-01",
+    id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Estrategia en redes sociales", "Social media strategy"), brand: "Eve Keita", color: "#7c6cf2", thumb: "i/eve-01",
     cards: ["v/eve-1", "v/eve-2", "v/eve-3", "i/eve-03", "i/eve-02", "i/eve-04", "i/eve-01"].map((m) => c(m)),
     steps: [
       st("curvo", 1, t("Una marca de IA, *desde cero*", "An AI brand *from scratch*"), t("Estrategia, guiones, edición e imagen. Eve ponía la cámara y la voz.", "Strategy, scripts, editing and look. Eve brought the camera and the voice.")),
@@ -94,7 +96,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "premier-care", kind: "proyecto", date: "2025-08", when: t("Agosto de 2025", "August 2025"), name: t("Premier Care", "Premier Care"), color: "#3b73ea", thumb: "i/pre-09",
+    id: "premier-care", kind: "proyecto", date: "2025-08", when: t("Agosto de 2025", "August 2025"), name: t("IA para empresas", "AI for business"), brand: "Premier Care", color: "#3b73ea", thumb: "i/pre-09",
     cards: ["i/pre-09", "i/pre-02", "i/pre-03", "i/pre-04", "i/pre-05", "i/pre-06", "i/pre-07", "i/pre-08"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Una agencia de cuidados, *con IA*", "A care agency, *with AI*"), t("Dirigí el proyecto entero: propuesta, venta, arquitectura y entrega.", "I led the whole project: proposal, sale, architecture and delivery.")),
@@ -118,7 +120,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "ia-video", kind: "proyecto", date: "2025-11", when: t("Noviembre de 2025", "November 2025"), name: t("Vídeo con IA", "AI video"), color: "#ff8a3d", dark: true, thumb: "v/sterrato",
+    id: "ia-video", kind: "proyecto", date: "2025-11", when: t("Noviembre de 2025", "November 2025"), name: t("Vídeos y avatares con IA", "AI videos & avatars"), color: "#ff8a3d", dark: true, thumb: "v/sterrato",
     cards: ["v/sterrato", "v/ad-1", "v/ad-2", "i/ai-11", "i/ai-08", "i/ai-01", "i/ai-07", "i/ai-04", "i/ai-05"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Nada de esto *se grabó*", "None of this *was filmed*"), t("Un anuncio de un Lamborghini Sterrato hecho entero con IA.", "A Lamborghini Sterrato ad made entirely with AI.")),
@@ -143,7 +145,7 @@ export const scenes: Scene[] = [
     steps: [st("fila", 0, t("Ocho meses en *el Caribe*", "Eight months in *the Caribbean*"), t("De abril a diciembre viví en República Dominicana. Aquí irán tus fotos.", "I lived in the Dominican Republic from April to December. Your photos go here."))],
   },
   {
-    id: "suplementos", kind: "proyecto", date: "2026-08", when: t("Agosto de 2026", "August 2026"), name: t("Hormone Focus", "Hormone Focus"), color: "#7a3fa0", thumb: "i/supp-02",
+    id: "suplementos", kind: "proyecto", date: "2026-08", when: t("Agosto de 2026", "August 2026"), name: t("Páginas de venta", "Sales pages"), brand: "Hormone Focus", color: "#7a3fa0", thumb: "i/supp-02",
     cards: ["i/supp-02", "i/supp-03", "i/supp-01"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Vender *con cuidado*", "Selling *with care*"), t("Páginas de venta para los suplementos de JJ Smith.", "Sales pages for JJ Smith's supplements.")),
@@ -152,7 +154,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "game-tape", kind: "proyecto", date: "2026-11", when: t("Noviembre de 2026", "November 2026"), name: t("Game Tape", "Game Tape"), color: "#e11d1d", thumb: "i/rickey-04",
+    id: "game-tape", kind: "proyecto", date: "2026-11", when: t("Noviembre de 2026", "November 2026"), name: t("Marketing y ventas online", "Online marketing & sales"), brand: "Game Tape", color: "#e11d1d", thumb: "i/rickey-04",
     cards: ["i/rickey-04", "i/rickey-06", "i/rickey-05", "i/rickey-07", "i/rickey-03", "i/rickey-01", "i/rickey-02"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Una página *en un día*", "One page, *one day*"), t("La web de venta de Rickey Brown, de cero a terminada el 20 de noviembre.", "Rickey Brown's sales page, from nothing to finished on November 20.")),

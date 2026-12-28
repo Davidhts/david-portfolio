@@ -72,6 +72,7 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 .eyebrow b { display: flex; align-items: center; gap: 12px; font-size: clamp(21px, 1.75vw, 32px); line-height: 1.1; letter-spacing: -.025em; font-weight: 600; }
 .eyebrow i { flex: none; width: 13px; height: 13px; border-radius: 13px; background: var(--c); }
 .eyebrow span { padding: 7px 14px; border-radius: 99px; background: color-mix(in srgb, var(--c) 13%, var(--panel)); font-size: clamp(15px, 1.12vw, 19px); line-height: 1.2; font-weight: 500; }
+.eyebrow em { display: inline-block; width: 4px; height: 4px; margin: 0 8px; border-radius: 4px; background: currentColor; opacity: .4; vertical-align: middle; }
 .title { font-size: clamp(32px, 3.55vw, 64px); line-height: 1.02; letter-spacing: -.045em; font-weight: 600; text-wrap: balance; }
 .body { margin-top: 20px; font-size: clamp(15px, 1.2vw, 20px); line-height: 1.45; color: var(--soft); max-width: 34ch; }
 .dots { display: flex; gap: 6px; margin-top: 28px; }
@@ -133,3 +134,8 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 @keyframes word-l { from { opacity: 0; transform: translateY(16px) rotate(2deg); } }
 @keyframes fade-l { from { opacity: 0; transform: translateY(8px); } }
 @keyframes out-l { to { opacity: 0; transform: translateY(calc(var(--dir) * -14px)); } }
+
+/* con el ratón sobre una carta solo se lee su bocadillo: los largos se pisarían con los de al lado */
+.hero .card figcaption { transition: opacity .25s; }
+.hero .card figcaption[data-tag=ratón] { transition: opacity .25s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.hero .cards:has(.card[data-over]) .card:not([data-over]) figcaption { opacity: 0; }
