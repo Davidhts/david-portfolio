@@ -22,7 +22,7 @@ const check = async (name, fn, n, dir = 1) => {
   console.log(name, n, "gestos");
 };
 const map = await p.evaluate(() => [...document.querySelectorAll("[data-mark]")].map((a) => a.getAttribute("href").split("/")[2]));
-const steps = { "": 1, pcconfig: 2, fragance: 2, nilo: 5, tj: 4, eve: 3, "premier-care": 5, "estados-unidos": 1, "jj-smith": 2, "ia-video": 3, yobody: 5, "republica-dominicana": 1, suplementos: 3, "game-tape": 4, espana: 1 };
+const steps = { "": 1, pcconfig: 2, fragance: 2, nilo: 5, tj: 4, eve: 3, "premier-care": 5, "estados-unidos": 1, "jj-smith": 5, "ia-video": 3, yobody: 5, "republica-dominicana": 1, "game-tape": 4, espana: 1 };
 const ids = ["", ...map];
 async function order() { const [id, s] = (await pos()).split(":"); let n = 0; for (const i of ids) { if (i === id) return n + +s - 1; n += steps[i]; } return -1; }
 if (toca("tactil")) await check("panel táctil", (d) => wheel(swipe(d), 16), 20);

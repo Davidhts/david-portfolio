@@ -38,8 +38,8 @@ export const scenes: Scene[] = [
     // en orden de proyecto; tag = el bocadillo se ve siempre, si no, al pasar el ratón
     cards: [
       crop("i/nilo-06", 4, 5, { pos: "28% 50%", go: "nilo" }),
-      crop("v/tj-corto", 4, 5, { pos: "50% 45%", go: "tj", tag: true }),
-      crop("i/pre-09", 4, 5, { pos: "9% 0%", go: "premier-care" }),
+      crop("v/tj-corto", 4, 5, { pos: "50% 45%", go: "tj" }),
+      crop("i/pre-09", 4, 5, { pos: "9% 0%", go: "premier-care", tag: true }),
       crop("v/ad-2-corto", 4, 5, { say: t("Avatares con IA", "AI avatars"), pos: "50% 22%", go: "ia-video" }),
       crop("v/sterrato-corto", 4, 5, { say: t("Vídeos con IA", "AI videos"), go: "ia-video" }),
       crop("i/yo-07", 4, 5, { pos: "50% 14%", go: "yobody", tag: true }),
@@ -77,7 +77,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "tj", kind: "proyecto", date: "2025-02", when: t("Febrero de 2025", "February 2025"), name: t("TJ Millionaire Mentor", "TJ Millionaire Mentor"), color: "#c98a00", thumb: "i/tj-03",
+    id: "tj", kind: "proyecto", date: "2025-02", when: t("Febrero de 2025", "February 2025"), name: t("Estrategia de marca personal", "Personal brand strategy"), brand: "TJ Millionaire Mentor", color: "#c98a00", thumb: "i/tj-03",
     cards: ["v/tj-hardknocks", "i/tj-03", "i/tj-01", "i/tj-02", "i/tj-05", "i/tj-04", "i/tj-06"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
@@ -87,7 +87,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Estrategia en redes sociales", "Social media strategy"), brand: "Eve Keita", color: "#7c6cf2", thumb: "i/eve-01",
+    id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Creación de contenido con IA", "AI content creation"), brand: "Eve Keita", color: "#7c6cf2", thumb: "i/eve-01",
     cards: ["v/eve-1", "v/eve-2", "v/eve-3", "i/eve-03", "i/eve-02", "i/eve-04", "i/eve-01"].map((m) => c(m)),
     steps: [
       st("curvo", 1, t("Una marca de IA, *desde cero*", "An AI brand *from scratch*"), t("Estrategia, guiones, edición e imagen. Eve ponía la cámara y la voz.", "Strategy, scripts, editing and look. Eve brought the camera and the voice.")),
@@ -112,11 +112,14 @@ export const scenes: Scene[] = [
     steps: [st("cascada", 0, t("Dos meses en *Los Ángeles*", "Two months in *Los Angeles*"), t("Me fui a vivir y trabajar con el equipo en Beverly Hills.", "I went to live and work with the team in Beverly Hills."))],
   },
   {
-    id: "jj-smith", kind: "proyecto", date: "2025-10", when: t("Otoño de 2025", "Autumn 2025"), name: t("JJ Smith", "JJ Smith"), color: "#b04bd1", thumb: "i/jj-01",
-    cards: ["i/jj-01", "v/jj-7779", "v/jj-7420", "v/jj-7416", "v/jj-7419", "v/jj-7418"].map((m) => c(m)),
+    id: "jj-smith", kind: "proyecto", date: "2025-10", when: t("Otoño de 2025 y verano de 2026", "Autumn 2025 and summer 2026"), name: t("Marca y ventas de JJ Smith", "JJ Smith brand & sales"), color: "#b04bd1", thumb: "i/jj-01",
+    cards: ["i/jj-01", "v/jj-7779", "v/jj-7420", "v/jj-7416", "v/jj-7419", "v/jj-7418", "i/supp-02", "i/supp-03", "i/supp-01"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("El plató, *en casa*", "The studio, *at home*"), t("Montamos los rodajes de JJ Smith, autora superventas del New York Times.", "We set up the shoots for JJ Smith, a New York Times bestselling author.")),
       st("curvo", 3, t("Luz, cámara, *cocina*", "Lights, camera, *kitchen*"), t("Contenido grabado y dirigido durante mi estancia en Estados Unidos.", "Content filmed and directed during my stay in the United States.")),
+      st("fila", 6, t("Y vender *sus suplementos*", "Then, *the supplements*"), t("Estrategia y páginas de venta para Hormone Focus, el suplemento de JJ Smith.", "Strategy and sales pages for Hormone Focus, JJ Smith's supplement.")),
+      st("fila", 7, t("Primero, *el móvil*", "Phone *first*"), t("La misma historia, pensada para el pulgar.", "The same story, built for the thumb.")),
+      st("fila", 8, t("Una oferta *que se entiende*", "An offer *that makes sense*"), t("Un bote o el kit de 60 días, con el precio por día a la vista.", "One bottle or the 60-day kit, with the price per day in plain sight.")),
     ],
   },
   {
@@ -129,7 +132,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "yobody", kind: "proyecto", date: "2025-12", when: t("Finales de 2025", "Late 2025"), name: t("Yobody", "Yobody"), color: "#e0673a", thumb: "i/yo-16",
+    id: "yobody", kind: "proyecto", date: "2025-12", when: t("Finales de 2025", "Late 2025"), name: t("App de coaching con IA", "AI coaching app"), brand: "Yobody", color: "#e0673a", thumb: "i/yo-16",
     cards: ["i/yo-16", "i/yo-01", "i/yo-10", "i/yo-03", "i/yo-02", "i/yo-07", "i/yo-04", "i/yo-06", "i/yo-14", "i/yo-11", "i/yo-12", "v/yo-screen-night"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Un coach que *te llama*", "A coach that *calls you*"), t("Yobody crea el gemelo digital de un experto. Llama y escribe a cada cliente.", "Yobody builds an expert's digital twin. It calls and texts every client.")),
@@ -145,16 +148,7 @@ export const scenes: Scene[] = [
     steps: [st("fila", 0, t("Ocho meses en *el Caribe*", "Eight months in *the Caribbean*"), t("De abril a diciembre viví en República Dominicana. Aquí irán tus fotos.", "I lived in the Dominican Republic from April to December. Your photos go here."))],
   },
   {
-    id: "suplementos", kind: "proyecto", date: "2026-08", when: t("Agosto de 2026", "August 2026"), name: t("Páginas de venta", "Sales pages"), brand: "Hormone Focus", color: "#7a3fa0", thumb: "i/supp-02",
-    cards: ["i/supp-02", "i/supp-03", "i/supp-01"].map((m) => c(m)),
-    steps: [
-      st("fila", 0, t("Vender *con cuidado*", "Selling *with care*"), t("Páginas de venta para los suplementos de JJ Smith.", "Sales pages for JJ Smith's supplements.")),
-      st("fila", 1, t("Primero, *el móvil*", "Phone *first*"), t("La misma historia, pensada para el pulgar.", "The same story, built for the thumb.")),
-      st("fila", 2, t("Una oferta *que se entiende*", "An offer *that makes sense*"), t("Un bote o el kit de 60 días, con el precio por día a la vista.", "One bottle or the 60-day kit, with the price per day in plain sight.")),
-    ],
-  },
-  {
-    id: "game-tape", kind: "proyecto", date: "2026-11", when: t("Noviembre de 2026", "November 2026"), name: t("Marketing y ventas online", "Online marketing & sales"), brand: "Game Tape", color: "#e11d1d", thumb: "i/rickey-04",
+    id: "game-tape", kind: "proyecto", date: "2026-11", when: t("Noviembre de 2026", "November 2026"), name: t("Marketing y ventas con IA", "AI marketing & sales"), brand: "Game Tape", color: "#e11d1d", thumb: "i/rickey-04",
     cards: ["i/rickey-04", "i/rickey-06", "i/rickey-05", "i/rickey-07", "i/rickey-03", "i/rickey-01", "i/rickey-02"].map((m) => c(m)),
     steps: [
       st("fila", 0, t("Una página *en un día*", "One page, *one day*"), t("La web de venta de Rickey Brown, de cero a terminada el 20 de noviembre.", "Rickey Brown's sales page, from nothing to finished on November 20.")),
@@ -166,7 +160,7 @@ export const scenes: Scene[] = [
   {
     id: "espana", kind: "vida", date: "2026-12", when: t("Diciembre de 2026", "December 2026"), name: t("España", "Spain"), color: "#1d4ed8", thumb: "i/nilo-06",
     cards: [c("i/nilo-06"), c("i/yo-16"), c("i/pre-09")],
-    steps: [st("cascada", 0, t("De vuelta. *¿Qué hacemos ahora?*", "Back home. *What's next?*"), t("Ocho años, once proyectos y muchas ganas del siguiente.", "Eight years, eleven projects, and ready for the next one."))],
+    steps: [st("cascada", 0, t("De vuelta. *¿Qué hacemos ahora?*", "Back home. *What's next?*"), t("Ocho años, diez proyectos y muchas ganas del siguiente.", "Eight years, ten projects, and ready for the next one."))],
   },
 ];
 
