@@ -2,7 +2,7 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer";
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja";
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean };
@@ -56,10 +56,10 @@ export const scenes: Scene[] = [
   },
   {
     id: "pcconfig", kind: "proyecto", date: "2018-07", when: t("Verano de 2018", "Summer 2018"), name: t("Configurador de PC gaming", "Gaming PC builder"), brand: "PcConfig", color: "#d92d20", dark: true, tone: "codigo", thumb: "i/pc-01",
-    cards: ["i/pc-01", "i/pc-02", "i/pc-03", "i/pc-04", "i/pc-05"].map((m) => c(m)),
+    cards: ["i/pc-06", "i/pc-07", "i/pc-02", "i/pc-03", "i/pc-04", "i/pc-05"].map((m) => c(m)),
     steps: [
-      st("fila", 0, t("El primer *producto*", "The first *product*"), t("En el instituto hice a mano una web que te decía qué ordenador comprar.", "In high school I hand-coded a site that told you which PC to buy.")),
-      st("mano", 1, t("Tus juegos, *tu PC*", "Your games, *your PC*"), t("Elegías juegos, resolución y hercios, y salía una configuración con su presupuesto.", "You picked games, resolution and refresh rate, and got a build with its price.")),
+      st("pareja", 0, t("El primer *producto*", "The first *product*"), t("En el instituto hice a mano una web que te decía qué ordenador comprar.", "In high school I hand-coded a site that told you which PC to buy.")),
+      st("mano", 2, t("Tus juegos, *tu PC*", "Your games, *your PC*"), t("Elegías juegos, resolución y hercios, y salía una configuración con su presupuesto.", "You picked games, resolution and refresh rate, and got a build with its price.")),
     ],
   },
   {

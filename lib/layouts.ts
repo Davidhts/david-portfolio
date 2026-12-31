@@ -54,6 +54,16 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
       return { ...base, x: x0 + (rel[i] - rel[l]) * g, y: 0, scale: (h * f * k(i)) / s.h, rotationY: -o * 16, autoAlpha: Math.abs(o) > 2 ? 0 : 1, zIndex: 20 - Math.abs(o) };
     });
   }
+  if (layout === "pareja") {
+    // dos móviles de pie que se miran: el primero delante y más alto, el segundo algo por detrás y más bajo
+    const room = a.W / 2 - 40 - left, r = b[focus].w / b[focus].h, h = Math.min(a.H * 0.9, room / (r * 2.6)), w = h * r, cx = left + room / 2;
+    return b.map((s, i) => {
+      const o = i - focus;
+      if (o === 0) return { ...base, x: cx - w * 0.57, y: -a.H * 0.012, z: 40, rotation: -5, rotationY: 17, scale: h / s.h, zIndex: 20 };
+      if (o === 1) return { ...base, x: cx + w * 0.6, y: a.H * 0.03, rotation: 6, rotationY: -17, scale: (h * 0.94) / s.h, zIndex: 19 };
+      return { ...base, x: a.W, y: 0, scale: 0.9, rotation: 6, autoAlpha: 0, zIndex: 5 };
+    });
+  }
   if (layout === "trailer") {
     // el vídeo principal en el centro, más grande; los demás a los lados, algo por detrás. Si a la derecha hay dos, el segundo asoma detrás del primero
     const room = a.W / 2 - 44 - left, r = b[focus].w / b[focus].h, k = 0.82, h = Math.min(a.H * 0.92, room / (r * (1 + 2 * k * 0.98)));

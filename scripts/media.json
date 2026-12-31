@@ -207,6 +207,24 @@
    ],
    "max": 2000
   },
+  "pc-06": {
+   "src": "pcconfig/pcconfig home mobile.JPG",
+   "crop": [
+    0,
+    1,
+    376,
+    818
+   ]
+  },
+  "pc-07": {
+   "src": "pcconfig/pcconfig mobile decoracion.JPG",
+   "crop": [
+    0,
+    0,
+    376,
+    817
+   ]
+  },
   "pc-02": {
    "src": "pcconfig/Capture2.JPG"
   },
