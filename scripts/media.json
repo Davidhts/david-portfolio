@@ -514,7 +514,7 @@
     [
      314,
      660,
-     384,
+     404,
      679
     ],
     [
@@ -922,6 +922,60 @@
     ]
    },
    "max": 2000
+  },
+  "mac-01": {
+   "like": "pre-01",
+   "max": 2600,
+   "side": 240,
+   "bar": "Premier Care"
+  },
+  "mac-02": {
+   "like": "pre-02",
+   "max": 2600,
+   "side": 240,
+   "bar": "Premier Care"
+  },
+  "mac-03": {
+   "like": "pre-03",
+   "max": 2600,
+   "side": 240,
+   "bar": "Premier Care"
+  },
+  "mac-04": {
+   "like": "pre-04",
+   "max": 2600,
+   "side": 240,
+   "bar": "Premier Care"
+  },
+  "mac-05": {
+   "like": "pre-05",
+   "max": 2600,
+   "side": 240,
+   "bar": "Premier Care"
+  },
+  "mac-06": {
+   "like": "pre-06",
+   "max": 2600,
+   "side": 240,
+   "bar": "Premier Care"
+  },
+  "mac-07": {
+   "like": "pre-07",
+   "max": 2600,
+   "side": 240,
+   "bar": "Premier Care"
+  },
+  "mac-08": {
+   "like": "pre-08",
+   "max": 2600,
+   "side": 240,
+   "bar": "Premier Care"
+  },
+  "mac-09": {
+   "like": "pre-09",
+   "max": 2600,
+   "side": 240,
+   "bar": "Premier Care"
   }
  }
 }

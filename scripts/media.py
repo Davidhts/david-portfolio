@@ -2,7 +2,7 @@
 Los originales no se modifican. Las imágenes salen sin metadatos (las fotos de iPhone guardan ubicación)."""
 import glob, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'web', 'public', 'media')
@@ -25,6 +25,9 @@ def video(item):
 
 def image(item):
     name, v = item
+    if 'like' in v:  # misma captura en más calidad: los desenfoques se escalan con ella
+        o = CFG['image'][v['like']]; f = v['max'] / 1800
+        v = {**v, 'src': o['src'], 'blur': [[round(q * f) + d for q, d in zip(x, (-3, -3, 3, 3))] for x in o.get('blur', [])], 'cell': round(o.get('cell', 8) * f)}
     src = os.path.join(ROOT, v['src'])
     if src.lower().endswith('.heic'):
         tmp = os.path.join(OUT, 'i', name + '.tmp.png')
@@ -51,6 +54,12 @@ def image(item):
         z = im.crop(box).resize((max(1, w // c), max(1, h // c)), Image.BOX).resize((w, h), Image.BICUBIC)
         im.paste(z.filter(ImageFilter.GaussianBlur(c * 0.5)), box)
     if 'trim' in v: im = im.crop(v['trim'])  # recorte final, en píxeles de la versión web
+    if 'bar' in v:  # pantalla de ordenador 16:9: la captura entera con la barra de una ventana encima
+        w = im.width - 2 * v['side']; h = round(w * 9 / 16); z = Image.new('RGB', (w, h), '#eceef2'); top = 62
+        z.paste(im.crop((v['side'], 0, v['side'] + w, h - top)), (0, top)); d = ImageDraw.Draw(z); d.line((0, top - 1, w, top - 1), fill='#d5d9e0', width=2)
+        for i, q in enumerate(('#ff5f57', '#febc2e', '#28c840')): d.ellipse((34 + i * 34, top / 2 - 10, 54 + i * 34, top / 2 + 10), fill=q)
+        d.rounded_rectangle((w / 2 - 330, 11, w / 2 + 330, top - 12), 12, fill='#ffffff')
+        d.text((w / 2, top / 2 - 1), v['bar'], fill='#5b6270', anchor='mm', font=ImageFont.truetype('segoeui.ttf', 25)); im = z
     dst = os.path.join(OUT, 'i', name + '.webp'); im.save(dst, quality=84, method=5)
     return name, os.path.getsize(dst) // 1024, f'{im.size}'
 

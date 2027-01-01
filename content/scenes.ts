@@ -1,14 +1,17 @@
+import type { Shot } from "@/lib/imac";
 import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
 export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "collage" | "tablero" | "foco";
 /** ambiente propio de un proyecto: colores y fondo */
-export type Tone = "codigo" | "perfume" | "grafito";
+export type Tone = "codigo" | "perfume" | "grafito" | "clinica";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean;
   /** la imagen se oscurece y estos trozos suyos sobresalen en su sitio, cada uno con un recorte ampliado en una lupa. box: izquierda, arriba, ancho y alto en % */
   pops?: { m: string; lens: string; box: [number, number, number, number] }[] };
-export type Step = { layout: Layout; focus: number; title: L; body: L; badge?: "kickstarter" };
+export type Step = { layout: Layout; focus: number; title: L; body: L; badge?: "kickstarter";
+  /** encuadre del iMac 3D y qué pantalla enseña */
+  shot?: Shot; screen?: number };
 export type Scene = {
   id: string;
   kind: "inicio" | "proyecto" | "vida" | "final";
@@ -25,6 +28,8 @@ export type Scene = {
   tone?: Tone;
   thumb: string;
   cards: Card[];
+  /** pantallas del iMac 3D; si el navegador no puede con él, se ven las cards */
+  mac?: string[];
   steps: Step[];
 };
 
@@ -37,6 +42,9 @@ const c = (m: string, extra: Partial<Card> = {}): Card => {
 };
 const crop = (m: string, w: number, h: number, extra: Partial<Card> = {}) => c(m, { w, h, ...extra });
 const st = (layout: Layout, focus: number, title: L, body: L, badge?: Step["badge"]): Step => ({ layout, focus, title, body, badge });
+
+/** paso con el iMac 3D; focus = la captura que se ve si no hay 3D */
+const sm = (focus: number, shot: Shot, screen: number, title: L, body: L): Step => ({ layout: "fila", focus, title, body, shot, screen });
 
 // En los títulos, *esto* sale en cursiva con serifa.
 export const scenes: Scene[] = [
@@ -114,14 +122,17 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "premier-care", kind: "proyecto", date: "2025-08", when: t("Agosto de 2025", "August 2025"), name: t("IA para empresas", "AI for business"), brand: "Premier Care", color: "#3369e0", thumb: "i/pre-09",
+    id: "premier-care", kind: "proyecto", date: "2025-08", when: t("Agosto de 2025", "August 2025"), name: t("IA para empresas", "AI for business"), brand: "Premier Care", color: "#3369e0", tone: "clinica", thumb: "i/pre-09",
     cards: ["i/pre-09", "i/pre-02", "i/pre-03", "i/pre-04", "i/pre-05", "i/pre-06", "i/pre-07", "i/pre-08"].map((m) => c(m)),
+    mac: ["i/mac-09", "i/mac-02", "i/mac-03", "i/mac-04", "i/mac-05", "i/mac-06", "i/mac-07"],
     steps: [
-      st("fila", 0, t("Una agencia de cuidados, *con IA*", "A care agency, *with AI*"), t("Dirigí el proyecto entero: propuesta, venta, arquitectura y entrega.", "I led the whole project: proposal, sale, architecture and delivery.")),
-      st("fila", 1, t("Ver el cumplimiento *al momento*", "Compliance, *live*"), t("Avisa por mensaje y por voz cuando falta registrar una visita.", "It sends texts and voice calls when a visit has not been logged.")),
-      st("fila", 3, t("Nóminas que *cuadran solas*", "Payroll that *checks itself*"), t("Compara lo programado, lo hecho y lo autorizado, paciente a paciente.", "It compares scheduled, completed and authorized hours for every patient.")),
-      st("fila", 5, t("Una IA que *pregunta cómo estás*", "AI that *asks how you are*"), t("Llama a los pacientes cada mes y señala a quién hay que atender.", "It calls patients every month and flags who needs attention.")),
-      st("cuadricula", 6, t("Cinco módulos, *un panel*", "Five modules, *one dashboard*"), t("Para unos 230 cuidadores y 200 pacientes.", "For around 230 caregivers and 200 patients.")),
+      sm(0, { yaw: -26, pitch: 7, size: 0.69, fx: 0, fy: -8.3 }, 0, t("Una agencia de cuidados, *con IA*", "A care agency, *with AI*"), t("Dirigí el proyecto entero: propuesta, venta, arquitectura y entrega.", "I led the whole project: proposal, sale, architecture and delivery.")),
+      sm(0, { yaw: 20, pitch: 2, size: 1.28, fx: -27.3, fy: 18.7, dx: -0.455, dy: -0.4 }, 0, t("Cada visita, *al momento*", "Every visit, *live*"), t("Controla el EVV, el registro oficial de cada visita. Si falta un fichaje, avisa por mensaje y por voz.", "It tracks EVV, the official record of every visit. If a clock-in is missing, it sends a text and a voice call.")),
+      sm(1, { yaw: -24, pitch: 4, size: 1.16, fx: -27.3, fy: 18.7, dx: -0.47, dy: -0.43 }, 1, t("Cómo va *cada semana*", "How *every week* is going"), t("El cumplimiento día a día, para ver dónde se cae.", "Compliance day by day, to see where it drops.")),
+      sm(2, { yaw: 10, pitch: -6, size: 1.38, fx: -27.3, fy: 18.7, dx: -0.47, dy: -0.43 }, 2, t("Quién necesita *ayuda*", "Who needs *help*"), t("Ordena a los cuidadores por cumplimiento y activa sus recordatorios.", "It ranks caregivers by compliance and switches on their reminders.")),
+      sm(3, { yaw: -17, pitch: 9, size: 1.28, fx: -27.3, fy: 18.7, dx: -0.47, dy: -0.43 }, 4, t("Nóminas que *cuadran solas*", "Payroll that *checks itself*"), t("Compara lo programado, lo hecho y lo autorizado, paciente a paciente.", "It compares scheduled, completed and authorized hours for every patient.")),
+      sm(5, { yaw: 24, pitch: 5, size: 1.2, fx: -27.3, fy: 18.7, dx: -0.445, dy: -0.39 }, 5, t("Una IA que *pregunta cómo estás*", "AI that *asks how you are*"), t("Llama a los pacientes cada mes y señala a quién hay que atender.", "It calls patients every month and flags who needs attention.")),
+      sm(6, { yaw: 0, pitch: 5, size: 0.69, fx: 0, fy: -8.3 }, 6, t("Cinco módulos, *un panel*", "Five modules, *one dashboard*"), t("Para unos 230 cuidadores y 200 pacientes.", "For around 230 caregivers and 200 patients.")),
     ],
   },
   {

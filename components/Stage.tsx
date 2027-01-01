@@ -9,6 +9,7 @@ import { glide, put, stop } from "@/lib/mover";
 import { BASE } from "@/lib/base";
 import { guessPower, onPower, power, startWatch, watchPower } from "@/lib/power";
 import { Backdrop } from "./Backdrop";
+import { MacView } from "./Mac";
 import { Sound } from "./Sound";
 import { Timeline } from "./Timeline";
 import { Words } from "./Words";
@@ -24,6 +25,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const [at, setAt] = useState<At>({ scene: initial, step: 0 });
   const [view, setView] = useState<View>("recorrido");
   const [logo, setLogo] = useState(1);
+  const [flat, setFlat] = useState(false); // sin 3D en este navegador: se ven las capturas de siempre
   const live = useRef({ at, view, busy: false, dir: 1, arrived: true, queued: 0 as 0 | 1 | -1 });
   live.current.at = at; live.current.view = view;
   const area = useRef<HTMLDivElement>(null);
@@ -68,6 +70,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
     if (calm()) { commit(); return true; }
     const tx = textEl.current!; tx.style.setProperty("--dir", String(L.dir)); tx.dataset.out = changes ? "lejos" : "cerca";
     if (!changes) { gsap.delayedCall(0.2, commit); return true; }
+    dispatchEvent(new CustomEvent("recoger", { detail: L.dir }));
     // las cartas se recogen en un mazo y bajan
     const a = size(), list = cards(), sc = scenes[from.scene];
     list.forEach((el, i) => {
@@ -215,6 +218,8 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
     ["sobre", ui.menu.sobre[lang], view === "sobre", () => setView("sobre")],
   ];
   const hero = scene.kind === "inicio";
+  const macAt = flat ? -1 : scenes.findIndex((s) => s.mac), macOn = at.scene === macAt && view === "recorrido";
+  const macStep = macAt < 0 ? null : scenes[macAt].steps[at.scene === macAt ? at.step : 0];
   // cuándo empiezan a entrar los textos y a qué ritmo; la animación es CSS para no cargar al procesador
   const pace = hero && live.current.arrived && live.current.dir === 1 ? ["0.35s", "50ms", "1.55s"] : live.current.arrived ? ["0.2s", "22ms", "0.35s"] : ["0s", "22ms", "0.15s"];
 
@@ -233,7 +238,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       </header>
 
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
-        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "collage" || undefined}>
+        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "collage" || undefined} data-mac={(scene.mac && !flat) || undefined}>
           {scene.cards.map((k, i) => (
             <figure key={k.m} className={`card ${k.w / k.h < 0.62 ? "phone" : ""}`} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">
@@ -248,6 +253,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
             </figure>
           ))}
         </div>
+        {macStep?.shot && Math.abs(at.scene - macAt) <= 1 && <MacView screens={scenes[macAt].mac!} shot={macStep.shot} screen={macStep.screen ?? 0} on={macOn} onFail={() => setFlat(true)} />}
         <div ref={textEl} className="text" style={{ "--t0": pace[0], "--gap": pace[1], "--t1": pace[2] } as React.CSSProperties} aria-live="polite" key={`${scene.id}-${at.step}`}>
           {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.brand && <>{scene.brand}<em /></>}{scene.when[lang]}</span></p>}
           <Words as={at.step === 0 ? "h1" : "h2"} text={step.title[lang]} className="title" />
