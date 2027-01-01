@@ -54,20 +54,10 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
       return { ...base, x: x0 + (rel[i] - rel[l]) * g, y: 0, scale: (h * f * k(i)) / s.h, rotationY: -o * 16, autoAlpha: Math.abs(o) > 2 ? 0 : 1, zIndex: 20 - Math.abs(o) };
     });
   }
-  if (layout === "muro" || layout === "fotos" || layout === "tablero") {
+  if (layout === "fotos" || layout === "tablero") {
     // grupos que se ven enteros a la vez; las cartas de otros pasos esperan fuera, a su lado
     const room = a.W / 2 - 44 - left, cx = left + room / 2, r = b.map((s) => s.w / s.h);
     const off = (i: number): Pose => ({ ...base, x: i < focus ? -a.W / 2 - b[i].w * 0.6 : a.W, y: 0, scale: 0.9, rotation: i < focus ? -6 : 6, autoAlpha: 0, zIndex: 5 });
-    if (layout === "muro") {
-      // cuatro publicaciones en zigzag, apenas solapadas para que se lean los textos
-      const h = Math.min(a.H * 0.76, (room * 1.05) / [0, 1, 2, 3].reduce((t, o) => t + r[focus + o] * (r[focus + o] > 0.7 ? 0.9 : 1), 0));
-      const ws = [0, 1, 2, 3].map((o) => h * r[focus + o] * (r[focus + o] > 0.7 ? 0.9 : 1)), lap = h * 0.035, sum = ws.reduce((t, w) => t + w, 0) - lap * 3;
-      return b.map((s, i) => {
-        const o = i - focus; if (o < 0 || o > 3) return off(i);
-        const x = cx - sum / 2 + ws.slice(0, o).reduce((t, w) => t + w - lap, 0) + ws[o] / 2;
-        return { ...base, x, y: (o % 2 ? 1 : -1) * Math.min(a.H * 0.075, (a.H * 0.94 - h) / 2), scale: ws[o] / s.w, rotation: [-3.5, 2.5, -2, 3.5][o], rotationY: [12, 5, -5, -12][o], zIndex: 20 - Math.abs(o - 1) };
-      });
-    }
     if (layout === "fotos") {
       const h = Math.min(a.H * 0.88, room / (r[focus] + 0.8 * r[focus + 1])), w = h * r[focus], h2 = h * 0.8, w2 = h2 * r[focus + 1], x0 = cx - (w + w2 - w * 0.06) / 2;
       return b.map((s, i) => {
@@ -75,13 +65,20 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
         return o ? { ...base, x: x0 + w * 0.94 + w2 / 2, y: a.H * 0.035, scale: h2 / s.h, rotation: 2.5, rotationY: -9, zIndex: 19 } : { ...base, x: x0 + w / 2, y: 0, z: 30, scale: h / s.h, rotation: -3, rotationY: 9, zIndex: 20 };
       });
     }
-    // el tablero grande arriba, el diagrama debajo y el móvil delante, a la izquierda
-    const wb = Math.min(room * 0.86, a.H * 0.62 * r[focus + 1]), hb = wb / r[focus + 1], wd = wb * 0.84, hd = wd / r[focus + 2], hp = a.H * 0.86, wp = hp * r[focus], all = Math.min(room, wb + wp * 0.55), x0 = cx - all / 2;
-    const top = -(hb + hd + 16) / 2, right = x0 + all;
+    // el móvil delante a la izquierda, el tablero grande de fondo, el diagrama montado sobre él y cuatro publicaciones en fila por delante
+    const last = Math.min(n - 1, focus + 6), posts = b.slice(focus + 3, last + 1), H = a.H * 0.96;
+    const hp = Math.min(a.H * 0.88, room * 0.62), wp = hp * r[focus], x0 = left, right = left + room;
+    const wb = room - wp * 0.5, hb = wb / r[focus + 1], top = -H / 2;
+    const sumR = posts.reduce((t, s) => t + (s.w / s.h) * (s.w / s.h > 0.7 ? 0.84 : 1), 0), span = room - wp - 6, lap = 0.05;
+    const h = Math.min(a.H * 0.52, span / (sumR - lap * (posts.length - 1))), ws = posts.map((s) => (h * s.w * (s.w / s.h > 0.7 ? 0.84 : 1)) / s.h);
+    const row = ws.reduce((t, w) => t + w, 0) - lap * h * (posts.length - 1), xr = right - span / 2 - row / 2, wd = wb * 0.6, hd = wd / r[focus + 2];
     return b.map((s, i) => {
-      const o = i - focus; if (o < 0 || o > 2) return off(i);
-      if (o === 0) return { ...base, x: x0 + wp / 2, y: a.H * 0.01, z: 60, scale: hp / s.h, rotation: -3, rotationY: 12, zIndex: 20 };
-      return o === 1 ? { ...base, x: right - wb / 2, y: top + hb / 2, scale: wb / s.w, rotationY: -6, zIndex: 18 } : { ...base, x: right - wd / 2, y: top + hb + 16 + hd / 2, z: 20, scale: wd / s.w, rotationY: -6, zIndex: 19 };
+      const o = i - focus; if (o < 0 || i > last) return off(i);
+      if (o === 0) return { ...base, x: x0 + wp / 2, y: 0, z: 60, scale: hp / s.h, rotation: -3, rotationY: 12, zIndex: 30 };
+      if (o === 1) return { ...base, x: right - wb / 2, y: top + hb / 2, z: -40, scale: wb / s.w, rotationY: -5, zIndex: 10 };
+      if (o === 2) return { ...base, x: right - wd / 2 - 8, y: top + hd / 2 + hb * 0.13, z: 10, scale: wd / s.w, rotation: 1.5, rotationY: -8, zIndex: 12 };
+      const k = o - 3, x = xr + ws.slice(0, k).reduce((t, w) => t + w - lap * h, 0) + ws[k] / 2;
+      return { ...base, x, y: H / 2 - h / 2 - (k % 2 ? 0 : a.H * 0.035), z: 30, scale: ws[k] / s.w, rotation: [-2.5, 1.5, -1.5, 2.5][k % 4], rotationY: [7, 2, -3, -8][k % 4], zIndex: 24 - Math.abs(k - 1) };
     });
   }
   if (layout === "pareja") {

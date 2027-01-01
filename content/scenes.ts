@@ -2,7 +2,7 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "muro" | "fotos" | "tablero";
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "fotos" | "tablero";
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean };
@@ -86,14 +86,13 @@ export const scenes: Scene[] = [
     cards: [
       c("v/tj-reel-3"), c("v/tj-hardknocks", { sound: true }), c("v/tj-reel-4"), c("v/tj-reel-2"),
       c("i/tj-05"), c("i/tj-04"), c("i/tj-06"),
-      c("i/tj-foto-1"), c("i/tj-foto-la"),
       c("i/tj-texto-2"), c("i/tj-03"), c("i/tj-texto-1"), c("i/tj-texto-3"),
+      c("i/tj-foto-1"), c("i/tj-foto-la"),
     ],
     steps: [
       st("trailer", 1, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
-      st("tablero", 4, t("Un plan *para todo*", "A plan *for everything*"), t("Su Instagram, el tablero con toda la estrategia y el embudo que responde a cada mensaje.", "His Instagram, the board with the whole strategy and the funnel that answers every message.")),
-      st("fotos", 7, t("También *en persona*", "In person, *too*"), t("Con TJ, junto al mar y en Los Ángeles.", "With TJ, by the sea and in Los Angeles.")),
-      st("muro", 9, t("De los vídeos a *la marca*", "From videos to *the brand*"), t("Pasé a llevar su marca personal y toda la estrategia de contenido.", "I went on to run his personal brand and the whole content strategy.")),
+      st("tablero", 4, t("Un plan *para todo*", "A plan *for everything*"), t("Pasé a llevar su marca personal: la estrategia, el contenido y el embudo que responde a cada mensaje.", "I went on to run his personal brand: the strategy, the content and the funnel that answers every message.")),
+      st("fotos", 11, t("También *en persona*", "In person, *too*"), t("Con TJ, junto al mar y en Los Ángeles.", "With TJ, by the sea and in Los Angeles.")),
     ],
   },
   {
