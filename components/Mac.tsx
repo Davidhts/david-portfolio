@@ -18,7 +18,7 @@ export function MacView({ screens, shot, screen, on, onFail }: { screens: string
   };
   useEffect(() => {
     let off = false; const c = ref.current!, host = c.parentElement!;
-    const fit = () => { const W = host.clientWidth, H = host.clientHeight, T = -c.offsetTop, left = W * 0.31; mac.current?.resize(c.clientWidth, c.clientHeight, left, W - left - 34, T + H / 2); };
+    const fit = () => { const W = host.clientWidth, H = host.clientHeight, T = -c.offsetTop, left = W * 0.31; mac.current?.resize(c.clientWidth, c.clientHeight, left - c.offsetLeft, W - left - 34, T + H / 2); };
     const ro = new ResizeObserver(fit);
     const start = () => import("@/lib/imac").then(({ createImac: make }) => {
       if (off) return;

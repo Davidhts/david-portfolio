@@ -3,7 +3,7 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "collage" | "tablero" | "foco";
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "mapa" | "tablero" | "foco";
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume" | "grafito" | "clinica";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean;
@@ -11,7 +11,11 @@ export type Card = { m: string; video?: boolean; w: number; h: number; pos?: str
   pops?: { m: string; lens: string; box: [number, number, number, number] }[] };
 export type Step = { layout: Layout; focus: number; title: L; body: L; badge?: "kickstarter";
   /** encuadre del iMac 3D y qué pantalla enseña */
-  shot?: Shot; screen?: number };
+  shot?: Shot; screen?: number;
+  /** parada del mapa del viaje (lib/paradas.ts), dónde cae en el hueco (0 a 1), giro de la cámara y sus fotos */
+  stop?: number; pin?: [number, number]; turn?: number; spots?: Spot[] };
+/** foto en el mapa: nº de carta, x e y del centro (0 a 1 del hueco), alto, giro y orden */
+export type Spot = [number, number, number, number, number, number];
 export type Scene = {
   id: string;
   kind: "inicio" | "proyecto" | "vida" | "final";
@@ -45,6 +49,9 @@ const st = (layout: Layout, focus: number, title: L, body: L, badge?: Step["badg
 
 /** paso con el iMac 3D; focus = la captura que se ve si no hay 3D */
 const sm = (focus: number, shot: Shot, screen: number, title: L, body: L): Step => ({ layout: "fila", focus, title, body, shot, screen });
+
+/** paso con el mapa del viaje detrás */
+const sp = (stop: number, pin: [number, number], turn: number, spots: Spot[], title: L, body: L): Step => ({ layout: "mapa", focus: spots[0]?.[0] ?? 0, title, body, stop, pin, turn, spots });
 
 // En los títulos, *esto* sale en cursiva con serifa.
 export const scenes: Scene[] = [
@@ -104,7 +111,12 @@ export const scenes: Scene[] = [
     steps: [
       st("trailer", 1, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
       st("tablero", 4, t("Un plan *para todo*", "A plan *for everything*"), t("Pasé a llevar su marca personal: la estrategia, el contenido y el embudo que responde a cada mensaje.", "I went on to run his personal brand: the strategy, the content and the funnel that answers every message.")),
-      st("collage", 11, t("También *en persona*", "In person, *too*"), t("Con TJ y trabajando desde cualquier sitio.", "With TJ, and working from anywhere.")),
+      sp(0, [0.5, 0.54], 0, [], t("El viaje empieza en *Galicia*", "The trip starts in *Galicia*"), t("Desde casa, en el norte de España, trabajaba con el equipo de TJ al otro lado del Atlántico.", "From home, in the north of Spain, I worked with TJ's team on the other side of the Atlantic.")),
+      sp(1, [0.45, 0.83], 0, [[20, 0.5, 0.33, 0.56, -1.5, 20], [13, 0.165, 0.31, 0.5, -4, 14], [12, 0.84, 0.3, 0.5, 3.5, 15], [21, 0.25, 0.73, 0.42, 3, 22], [19, 0.79, 0.73, 0.36, -2.5, 23]], t("Primera parada: *Los Ángeles*", "First stop: *Los Angeles*"), t("Me fui a trabajar con TJ y su equipo en persona. El portátil, siempre abierto.", "I went to work with TJ and his team in person. Laptop always open.")),
+      sp(1, [0.3, 0.84], -16, [[14, 0.17, 0.36, 0.6, -3, 16], [23, 0.58, 0.25, 0.43, 1.5, 14], [18, 0.58, 0.72, 0.5, -2, 22], [16, 0.85, 0.57, 0.6, 2.5, 20]], t("Sábados entre *superdeportivos*", "Saturdays among *supercars*"), t("Encuentros de coches y vídeos grabados allí mismo.", "Car meets, and videos filmed right there.")),
+      sp(2, [0.44, 0.83], 0, [[17, 0.8, 0.4, 0.68, 2.5, 22], [22, 0.47, 0.3, 0.43, -1.5, 14], [11, 0.16, 0.38, 0.6, -3, 18]], t("*Las Vegas*, con Koenigsegg", "*Las Vegas*, with Koenigsegg"), t("Noviembre de 2025. En el Concours del Wynn conocí a Christian von Koenigsegg.", "November 2025. At the Wynn Concours I met Christian von Koenigsegg.")),
+      sp(3, [0.5, 0.55], 0, [], t("Rumbo al sur: *México*", "Heading south: *Mexico*"), t("Otro país y el mismo trabajo, con el portátil en la mochila.", "Another country, same work, laptop in the backpack.")),
+      sp(4, [0.3, 0.55], 0, [[15, 0.79, 0.48, 0.86, 2, 20]], t("Y a vivir *en el Caribe*", "And on to life *in the Caribbean*"), t("De abril a diciembre de 2026 viví y trabajé en República Dominicana.", "From April to December 2026 I lived and worked in the Dominican Republic.")),
     ],
   },
   {
@@ -136,11 +148,6 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "estados-unidos", kind: "vida", date: "2025-09", when: t("Septiembre de 2025", "September 2025"), name: t("Los Ángeles", "Los Angeles"), color: "#bf5215", thumb: "i/ai-02",
-    cards: [c("i/ai-02"), c("v/yo-party"), c("v/yo-screen-prep")],
-    steps: [st("cascada", 0, t("Dos meses en *Los Ángeles*", "Two months in *Los Angeles*"), t("Me fui a vivir y trabajar con el equipo en Beverly Hills.", "I went to live and work with the team in Beverly Hills."))],
-  },
-  {
     id: "jj-smith", kind: "proyecto", date: "2025-10", when: t("Otoño de 2025", "Autumn 2025"), name: t("Marca y venta de suplementos", "Brand & supplement sales"), brand: "JJ Smith", known: true, color: "#a53fc7", thumb: "i/jj-01",
     cards: ["i/jj-01", "v/jj-7779", "v/jj-7420", "v/jj-7416", "v/jj-7419", "v/jj-7418", "i/supp-02", "i/supp-03", "i/supp-01"].map((m) => c(m)),
     steps: [
@@ -170,11 +177,6 @@ export const scenes: Scene[] = [
       st("fila", 8, t("Todo *bajo control*", "Everything *in view*"), t("Un panel propio para el equipo: clientes, llamadas y avisos.", "An in-house dashboard for the team: customers, calls and alerts.")),
       st("fila", 9, t("JJ Smith, *a la venta*", "JJ Smith, *on sale*"), t("La primera edición está en marcha a 47 dólares al mes.", "The first edition is live at 47 dollars a month.")),
     ],
-  },
-  {
-    id: "republica-dominicana", kind: "vida", date: "2026-04", when: t("Abril de 2026", "April 2026"), name: t("República Dominicana", "Dominican Republic"), color: "#0b7f70", thumb: "i/nilo-06",
-    cards: [],
-    steps: [st("fila", 0, t("Ocho meses en *el Caribe*", "Eight months in *the Caribbean*"), t("De abril a diciembre viví en República Dominicana. Aquí irán tus fotos.", "I lived in the Dominican Republic from April to December. Your photos go here."))],
   },
   {
     id: "game-tape", kind: "proyecto", date: "2026-11", when: t("Noviembre de 2026", "November 2026"), name: t("Marketing y productos digitales con IA", "AI marketing & digital products"), brand: "Game Tape", color: "#e11d1d", thumb: "i/rickey-04",

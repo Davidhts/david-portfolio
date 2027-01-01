@@ -7,7 +7,7 @@ const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
 const errs = []; p.on("pageerror", (e) => errs.push(e.message));
 await p.goto((process.env.URL ?? "http://localhost:3200") + "/es/"); await p.waitForTimeout(5000);
 const desde = async (ruta) => { await p.goto((process.env.URL ?? "http://localhost:3200") + "/es/" + ruta); await p.waitForTimeout(4500); };
-const total = 42;
+const total = 45;
 const pos = () => p.evaluate(() => { const q = new URLSearchParams(location.search).get("paso") ?? "1"; return location.pathname.split("/")[2] + ":" + q; });
 const seen = [];
 const wheel = (list, gap) => p.evaluate(async ([l, g]) => { for (const d of l) { dispatchEvent(new WheelEvent("wheel", { deltaY: d, cancelable: true })); await new Promise((r) => setTimeout(r, g)); } }, [list, gap]);
@@ -16,13 +16,14 @@ const swipe = (s = 1) => { const l = [4, 12, 30, 58, 82, 90]; let v = 86; while 
 let bad = 0;
 const check = async (name, fn, n, dir = 1) => {
   for (let k = 0; k < n; k++) {
-    const a = await order(); await fn(dir); await p.waitForTimeout(1300); const z = await order();
+    const a = await order(); await fn(dir); await p.waitForTimeout(1300); let z = await order();
+    if (z === a && (await pos()).startsWith("tj")) { await p.waitForTimeout(1100); z = await order(); } // en el mapa, el gesto espera a que acabe el vuelo
     if (z - a !== dir) { bad++; console.log("  fallo", name, k, a, "->", z); }
   }
   console.log(name, n, "gestos");
 };
 const map = await p.evaluate(() => [...document.querySelectorAll("[data-mark]")].map((a) => a.getAttribute("href").split("/")[2]));
-const steps = { "": 1, pcconfig: 2, fragance: 2, nilo: 5, tj: 3, eve: 2, "premier-care": 7, "estados-unidos": 1, "jj-smith": 5, "ia-video": 3, yobody: 5, "republica-dominicana": 1, "game-tape": 4, espana: 1 };
+const steps = { "": 1, pcconfig: 2, fragance: 2, nilo: 5, tj: 8, eve: 2, "premier-care": 7, "jj-smith": 5, "ia-video": 3, yobody: 5, "game-tape": 4, espana: 1 };
 const ids = ["", ...map];
 async function order() { const [id, s] = (await pos()).split(":"); let n = 0; for (const i of ids) { if (i === id) return n + +s - 1; n += steps[i]; } return -1; }
 if (toca("tactil")) await check("panel táctil", (d) => wheel(swipe(d), 16), 20);

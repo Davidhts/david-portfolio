@@ -1,11 +1,11 @@
-import type { Card, Layout } from "@/content/scenes";
+import type { Card, Layout, Spot } from "@/content/scenes";
 
 export type Pose = { x: number; y: number; scale: number; rotation: number; rotationY: number; z: number; autoAlpha: number; zIndex: number };
 export type Box = { w: number; h: number };
 /** Zona central, entre cabecera y línea de tiempo. top y n: solo en la portada, dónde acaba el texto y cuántas cartas hay. */
 export type Area = { W: number; H: number; top?: number; n?: number };
 
-const TEXT = 0.31; // el texto ocupa este ancho a la izquierda
+export const TEXT = 0.31; // el texto ocupa este ancho a la izquierda
 
 /** Arco de la portada: entre el botón y la línea de tiempo, con sitio encima para el bocadillo de la carta que sube. */
 function arc(n: number, a: Area) {
@@ -27,17 +27,8 @@ export function deck(i: number, b: Box, a: Area): Pose {
   return { x: (i % 3) * 5 - 5, y: a.H * 0.72, scale: (a.H * 0.42) / b.h, rotation: ((i * 37) % 13) - 6, rotationY: 0, z: 0, autoAlpha: 1, zIndex: 20 - i };
 }
 
-/** Posición de cada carta. El origen es el centro de la zona central. */
-const ALBUM = [
-  // a la izquierda, los tres sitios de trabajo en columna
-  [-0.615, -0.315, 0.37, -3, 8], [-0.625, 0.0, 0.37, 2, 9], [-0.61, 0.325, 0.36, -2, 8],
-  // arriba, las fotos grandes
-  [-0.36, -0.245, 0.49, 2, 12], [-0.065, -0.235, 0.53, -2, 20], [0.215, -0.24, 0.5, 2, 13], [0.55, -0.235, 0.52, -1.5, 21],
-  // abajo, el reel, la pantalla sobre el puente, la fiesta, y los coches pegados a Koenigsegg
-  [-0.37, 0.245, 0.5, -2, 16], [-0.07, 0.125, 0.29, 2.5, 24], [-0.06, 0.345, 0.32, -1.5, 18], [0.235, 0.255, 0.48, 2, 22], [0.57, 0.145, 0.3, -2, 25], [0.575, 0.37, 0.27, 1.5, 23],
-];
 
-export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Pose[] {
+export function poses(layout: Layout, cards: Card[], focus: number, a: Area, spots: Spot[] = []): Pose[] {
   const b = cards.map((k) => baseSize(k, a));
   const n = cards.length;
   const left = -a.W / 2 + a.W * TEXT;
@@ -63,16 +54,16 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
       return { ...base, x: x0 + (rel[i] - rel[l]) * g, y: 0, scale: (h * f * k(i)) / s.h, rotationY: -o * 16, autoAlpha: Math.abs(o) > 2 ? 0 : 1, zIndex: 20 - Math.abs(o) };
     });
   }
-  if (layout === "collage" || layout === "tablero" || layout === "foco") {
+  if (layout === "mapa" || layout === "tablero" || layout === "foco") {
     // grupos que se ven enteros a la vez; las cartas de otros pasos esperan fuera, a su lado
     const room = a.W / 2 - 44 - left, cx = left + room / 2, r = b.map((s) => s.w / s.h);
     const off = (i: number): Pose => ({ ...base, x: i < focus ? -a.W / 2 - b[i].w * 0.6 : a.W, y: 0, scale: 0.9, rotation: i < focus ? -6 : 6, autoAlpha: 0, zIndex: 5 });
-    if (layout === "collage") {
-      // álbum de trece piezas que llena todo el hueco: x e y del centro, alto, giro y orden. El ancho total vale 1.5 altos
-      const H = a.H * 0.99, span = Math.min(room + 24, H * 1.62), kx = span / 1.5, k = Math.min(H, kx * 1.06);
+    if (layout === "mapa") {
+      // cada foto en su sitio alrededor de la parada: x e y del centro (0 a 1 del hueco), alto, giro y orden
+      const k = Math.min(a.H, room / 1.42);
       return b.map((s, i) => {
-        const q = ALBUM[i - focus]; if (!q) return off(i);
-        return { ...base, x: cx + q[0] * kx, y: q[1] * H, scale: (q[2] * k) / s.h, rotation: q[3], zIndex: q[4] };
+        const q = spots.find((o) => o[0] === i); if (!q) return off(i);
+        return { ...base, x: left + q[1] * room, y: (q[2] - 0.5) * a.H, scale: (q[3] * k) / s.h, rotation: q[4], zIndex: q[5] };
       });
     }
     if (layout === "foco") {

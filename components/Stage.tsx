@@ -2,14 +2,16 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { scenes, ui, type Lang } from "@/content/scenes";
-import { baseSize, deck, poses, type Area } from "@/lib/layouts";
+import { baseSize, deck, poses, TEXT, type Area } from "@/lib/layouts";
 import { createStepper } from "@/lib/gestures";
 import { createHover } from "@/lib/hover";
-import { glide, put, stop } from "@/lib/mover";
+import { glide, poseOf, put, stop } from "@/lib/mover";
+import { flight } from "@/lib/paradas";
 import { BASE } from "@/lib/base";
 import { guessPower, onPower, power, startWatch, watchPower } from "@/lib/power";
 import { Backdrop } from "./Backdrop";
 import { MacView } from "./Mac";
+import { MapView } from "./Mapa";
 import { Sound } from "./Sound";
 import { Timeline } from "./Timeline";
 import { Words } from "./Words";
@@ -28,6 +30,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const [flat, setFlat] = useState(false); // sin 3D en este navegador: se ven las capturas de siempre
   const live = useRef({ at, view, busy: false, dir: 1, arrived: true, queued: 0 as 0 | 1 | -1 });
   live.current.at = at; live.current.view = view;
+  const frame = useRef<HTMLDivElement>(null), off0 = useRef(initial ? "" : undefined); // off0: cómo se abrió la página; después lo lleva GSAP
   const area = useRef<HTMLDivElement>(null);
   const cardsEl = useRef<HTMLDivElement>(null);
   const textEl = useRef<HTMLDivElement>(null);
@@ -36,6 +39,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const lock = useRef<gsap.core.Tween | null>(null);
   const playRef = useRef<() => void>(() => {});
   const wait = useRef<gsap.core.Tween | null>(null);
+  const last = useRef<number | undefined>(undefined); // última parada del mapa
 
   const scene = scenes[at.scene], step = scene.steps[at.step];
   // las medidas se guardan: preguntarlas en mitad de un cambio obliga al navegador a recalcular toda la página
@@ -66,15 +70,19 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       const l = document.documentElement.lang as Lang;
       if (push) history[changes ? "pushState" : "replaceState"](null, "", urlOf(l, to));
     };
-    hold(changes ? 1.15 : 0.6); watchPower(changes ? 1.5 : 0.9);
+    const s0 = scenes[from.scene].steps[from.step].stop, s1 = scenes[to.scene].steps[to.step].stop;
+    const fly = !changes && s0 !== undefined && s1 !== undefined ? flight(s0, s1) : 0; // en el mapa se espera a casi todo el vuelo
+    hold(calm() ? 0.6 : changes ? 1.15 : 0.6 + fly * 0.62); watchPower(changes ? 1.5 : 0.9 + fly);
     if (calm()) { commit(); return true; }
     const tx = textEl.current!; tx.style.setProperty("--dir", String(L.dir)); tx.dataset.out = changes ? "lejos" : "cerca";
     if (!changes) { gsap.delayedCall(0.2, commit); return true; }
     dispatchEvent(new CustomEvent("recoger", { detail: L.dir }));
+    if (!from.scene) gsap.to(frame.current, { scale: 0.984, duration: 0.5, ease: "power2.inOut" }); // coge impulso antes de salir del marco
     // las cartas se recogen en un mazo y bajan
     const a = size(), list = cards(), sc = scenes[from.scene];
     list.forEach((el, i) => {
       const d = deck(i, baseSize(sc.cards[i], a), a);
+      if (sc.cards.length > 12 && (poseOf(el)?.autoAlpha ?? 0) < 0.01) return; // en un proyecto con muchas, solo las que se ven
       stop(el); glide(el, d, { duration: 0.5, ease: "power3.inOut" });
     });
     gsap.delayedCall(0.52, commit);
@@ -94,8 +102,12 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   // coloca las cartas y los textos cada vez que cambia el paso
   useIso(() => {
     const L = live.current, a = size(), list = cards(), still = calm();
-    const p = poses(step.layout, scene.cards, step.focus, a);
+    const p = poses(step.layout, scene.cards, step.focus, a, step.spots);
     const intro = L.arrived && at.scene === 0 && L.dir === 1 && !still;
+    // en el mapa, las fotos salen de la parada cuando la línea ya ha llegado
+    const trip = step.stop !== undefined && !L.arrived, prev = last.current, fly = trip && prev !== undefined ? flight(prev, step.stop!) : trip ? 0.5 : 0;
+    const left = a.W * (TEXT - 0.5), pin = step.pin && { x: left + step.pin[0] * (a.W / 2 - 34 - left), y: (step.pin[1] - 0.5) * a.H };
+    last.current = step.stop;
     list.forEach((el, i) => {
       const b = baseSize(scene.cards[i], a), d = deck(i, b, a);
       el.style.width = `${b.w}px`; el.style.height = `${b.h}px`; el.style.setProperty("--cw", `${b.w}px`);
@@ -117,9 +129,17 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
         }
         return;
       }
+      if (L.arrived && scene.cards.length > 12 && !p[i].autoAlpha) { put(el, p[i]); return; } // las que no se ven aún no se dibujan: la entrada va más ligera
       if (L.arrived) {
         put(el, d);
         glide(el, p[i], { duration: 0.8, delay: Math.min(i, 6) * 0.035, ease: "power3.out" });
+      } else if (trip) {
+        const was = poseOf(el), n = step.spots!.findIndex((q) => q[0] === i), q = p[i];
+        if (n < 0) { if (was && was.autoAlpha > 0.01) glide(el, { scale: was.scale * 0.8, y: was.y + 26 * L.dir * -1, autoAlpha: 0 }, { duration: 0.4, delay: Math.min(i % 5, 4) * 0.02, ease: "power2.in" }); else put(el, q); return; }
+        put(el, { ...q, x: pin!.x, y: pin!.y, scale: q.scale * 0.12, rotation: q.rotation * 5, autoAlpha: 0 });
+        const t0 = Math.max(0.3, fly * 0.74) + n * 0.07;
+        glide(el, { autoAlpha: 1 }, { duration: 0.22, delay: t0, ease: "none" });
+        glide(el, { x: q.x, y: q.y, scale: q.scale, rotation: q.rotation }, { duration: 0.95, delay: t0, ease: "back.out(1.15)" });
       } else glide(el, p[i], { duration: 0.75, ease: "power3.inOut" });
     });
     // un vídeo solo se reproduce si su carta se ve, y arranca cuando las cartas ya han llegado
@@ -128,7 +148,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       const vids = near.filter((i) => scene.cards[i].video), one = vids.includes(step.focus) ? step.focus : vids[0];
       cards().forEach((el, i) => { const v = el.querySelector("video"); if (!v) return; if (power() ? i === one || (!v.muted && near.includes(i)) : near.includes(i)) v.play().catch(() => {}); else v.pause(); });
     };
-    wait.current?.kill(); wait.current = gsap.delayedCall(still ? 0 : intro ? 2 : L.arrived ? 0.75 : 0.5, () => playRef.current());
+    wait.current?.kill(); wait.current = gsap.delayedCall(still ? 0 : intro ? 2 : L.arrived ? 0.75 : 0.5 + fly * 0.9, () => playRef.current());
     if (!still) {
       gsap.fromTo(cardsEl.current!.querySelectorAll("[data-tag=fija]"), { scale: 0 }, { scale: 1, duration: 0.45, delay: intro ? 2.1 : 0.7, stagger: 0.1, ease: "back.out(2.4)" });
     }
@@ -142,13 +162,13 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   // las imágenes siguen al ratón; durante una transición se quedan quietas
   useEffect(() => {
     if (calm()) return;
-    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", album: scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "collage", off: live.current.busy }));
+    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", album: scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "mapa", off: live.current.busy }));
   }, []);
 
   // al cambiar el tamaño de la ventana, recolocar sin animar
   useEffect(() => {
     const on = () => {
-      const a = size(), A = live.current.at, sc = scenes[A.scene], s = sc.steps[A.step], p = poses(s.layout, sc.cards, s.focus, a);
+      const a = size(), A = live.current.at, sc = scenes[A.scene], s = sc.steps[A.step], p = poses(s.layout, sc.cards, s.focus, a, s.spots);
       cards().forEach((el, i) => { const b = baseSize(sc.cards[i], a); el.style.width = `${b.w}px`; el.style.height = `${b.h}px`; el.style.setProperty("--cw", `${b.w}px`); put(el, p[i]); });
     };
     const ro = new ResizeObserver(([e]) => { const m = box.current, W = Math.round(e.contentRect.width), H = Math.round(e.contentRect.height); if (W !== m.W || H !== m.H) { m.W = W; m.H = H; on(); } });
@@ -220,6 +240,19 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const hero = scene.kind === "inicio";
   const macAt = flat ? -1 : scenes.findIndex((s) => s.mac), macOn = at.scene === macAt && view === "recorrido";
   const macStep = macAt < 0 ? null : scenes[macAt].steps[at.scene === macAt ? at.step : 0];
+  const mapAt = scenes.findIndex((s) => s.steps.some((q) => q.stop !== undefined)), mapOn = step.stop !== undefined && view === "recorrido";
+  const mapStep = mapAt < 0 ? null : step.stop !== undefined ? step : scenes[mapAt].steps.find((q) => q.stop !== undefined)!;
+
+  // el marco gris solo está en el inicio: al salir, la web da un salto y ocupa toda la pantalla; al volver, se recoge
+  const framed = hero && view === "recorrido", was = useRef(framed);
+  useIso(() => {
+    if (was.current === framed) return; was.current = framed;
+    const el = frame.current!, c = area.current!; gsap.killTweensOf([el, c]);
+    if (framed) { el.removeAttribute("data-off"); gsap.fromTo(el, { scale: calm() ? 1 : 1.12 }, { scale: 1, duration: 0.7, ease: "power3.out" }); return; }
+    if (calm()) { el.dataset.off = ""; return; }
+    gsap.to(el, { scale: 1.18, duration: 0.5, delay: 0.12, ease: "power2.in", onComplete: () => { el.dataset.off = ""; } });
+    gsap.fromTo(c, { scale: 0.82 }, { scale: 1, duration: 0.95, delay: 0.1, ease: "back.out(1.7)", clearProps: "transform" });
+  }, [framed]);
   // cuándo empiezan a entrar los textos y a qué ritmo; la animación es CSS para no cargar al procesador
   const pace = hero && live.current.arrived && live.current.dir === 1 ? ["0.35s", "50ms", "1.55s"] : live.current.arrived ? ["0.2s", "22ms", "0.35s"] : ["0s", "22ms", "0.15s"];
 
@@ -238,7 +271,8 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       </header>
 
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
-        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "collage" || undefined} data-mac={(scene.mac && !flat) || undefined}>
+        {mapStep && Math.abs(at.scene - mapAt) <= 1 && <MapView stop={mapStep.stop!} pin={mapStep.pin!} turn={mapStep.turn ?? 0} on={mapOn} lang={lang} />}
+        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "mapa" || undefined} data-mac={(scene.mac && !flat) || undefined}>
           {scene.cards.map((k, i) => (
             <figure key={k.m} className={`card ${k.w / k.h < 0.62 ? "phone" : ""}`} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">
@@ -272,6 +306,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
         </section>
       )}
 
+      <div ref={frame} className="frame" data-off={off0.current} aria-hidden />
       <Timeline lang={lang} active={at.scene} onGo={jump} />
 
       <dialog ref={dialog} onClick={(e) => e.target === e.currentTarget && dialog.current!.close()}>
