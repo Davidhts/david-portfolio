@@ -139,7 +139,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   // las imágenes siguen al ratón; durante una transición se quedan quietas
   useEffect(() => {
     if (calm()) return;
-    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", off: live.current.busy }));
+    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", album: scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "collage", off: live.current.busy }));
   }, []);
 
   // al cambiar el tamaño de la ventana, recolocar sin animar
@@ -233,7 +233,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       </header>
 
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
-        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined}>
+        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-album={step.layout === "collage" || undefined}>
           {scene.cards.map((k, i) => (
             <figure key={k.m} className={k.w / k.h < 0.62 ? "card phone" : "card"} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">

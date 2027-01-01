@@ -28,6 +28,12 @@ export function deck(i: number, b: Box, a: Area): Pose {
 }
 
 /** Posición de cada carta. El origen es el centro de la zona central. */
+const ALBUM = [
+  // a la izquierda, los tres sitios de trabajo en columna; a la derecha, Koenigsegg con el vídeo de los coches debajo
+  [-0.615, -0.315, 0.37, -3, 9], [-0.36, -0.245, 0.49, 2, 12], [-0.07, -0.215, 0.55, -2, 20], [0.215, -0.24, 0.5, 2, 13], [0.535, -0.205, 0.57, -1.5, 21], [-0.625, 0.0, 0.36, 2.5, 8],
+  [-0.61, 0.31, 0.37, -2, 10], [-0.365, 0.24, 0.5, -2, 16], [-0.075, 0.28, 0.4, 1.5, 18], [0.065, 0.055, 0.29, 4, 26], [0.245, 0.265, 0.45, -2, 15], [0.55, 0.275, 0.37, 2, 24],
+];
+
 export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Pose[] {
   const b = cards.map((k) => baseSize(k, a));
   const n = cards.length;
@@ -54,15 +60,16 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
       return { ...base, x: x0 + (rel[i] - rel[l]) * g, y: 0, scale: (h * f * k(i)) / s.h, rotationY: -o * 16, autoAlpha: Math.abs(o) > 2 ? 0 : 1, zIndex: 20 - Math.abs(o) };
     });
   }
-  if (layout === "fotos" || layout === "tablero") {
+  if (layout === "collage" || layout === "tablero") {
     // grupos que se ven enteros a la vez; las cartas de otros pasos esperan fuera, a su lado
     const room = a.W / 2 - 44 - left, cx = left + room / 2, r = b.map((s) => s.w / s.h);
     const off = (i: number): Pose => ({ ...base, x: i < focus ? -a.W / 2 - b[i].w * 0.6 : a.W, y: 0, scale: 0.9, rotation: i < focus ? -6 : 6, autoAlpha: 0, zIndex: 5 });
-    if (layout === "fotos") {
-      const h = Math.min(a.H * 0.88, room / (r[focus] + 0.8 * r[focus + 1])), w = h * r[focus], h2 = h * 0.8, w2 = h2 * r[focus + 1], x0 = cx - (w + w2 - w * 0.06) / 2;
+    if (layout === "collage") {
+      // álbum de doce piezas que llena todo el hueco: x e y del centro, alto, giro y orden. El ancho total vale 1.5 altos
+      const H = a.H * 0.99, span = Math.min(room + 24, H * 1.62), kx = span / 1.5, k = Math.min(H, kx * 1.06);
       return b.map((s, i) => {
-        const o = i - focus; if (o < 0 || o > 1) return off(i);
-        return o ? { ...base, x: x0 + w * 0.94 + w2 / 2, y: a.H * 0.035, scale: h2 / s.h, rotation: 2.5, rotationY: -9, zIndex: 19 } : { ...base, x: x0 + w / 2, y: 0, z: 30, scale: h / s.h, rotation: -3, rotationY: 9, zIndex: 20 };
+        const q = ALBUM[i - focus]; if (!q) return off(i);
+        return { ...base, x: cx + q[0] * kx, y: q[1] * H, scale: (q[2] * k) / s.h, rotation: q[3], zIndex: q[4] };
       });
     }
     // el móvil delante a la izquierda, el tablero grande de fondo, el diagrama montado sobre él y cuatro publicaciones en fila por delante

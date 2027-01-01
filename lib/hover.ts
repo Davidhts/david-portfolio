@@ -8,7 +8,7 @@ const near = gsap.utils.clamp(-1, 1);
  * Las cartas siguen al ratón en cuanto entra en su zona, y más la que tiene debajo. La figura no se mueve (la colocan los layouts); se mueven dos capas de dentro:
  * .lift sube y separa, .tilt gira en 3D hacia el cursor. Así el área sensible no baila bajo el ratón.
  */
-export function createHover(root: HTMLElement, ctx: () => { list: HTMLElement[]; fan: boolean; off: boolean }) {
+export function createHover(root: HTMLElement, ctx: () => { list: HTMLElement[]; fan: boolean; album: boolean; off: boolean }) {
   let x = 0, y = 0, over: HTMLElement | null = null, inZone = false, awake = false, busy = false, was = false, dirty = false, last = -2, lit: HTMLElement | null = null;
 
   const rest = (list: HTMLElement[]) => list.forEach((el) => {
@@ -21,7 +21,7 @@ export function createHover(root: HTMLElement, ctx: () => { list: HTMLElement[];
   };
 
   const tick = () => {
-    const { list, fan, off } = ctx();
+    const { list, fan, album, off } = ctx();
     if (was && !off && inZone) look(document.elementFromPoint(x, y)); // al acabar una transición, las cartas nuevas ya miran al ratón
     was = off;
     if (!dirty) return;
@@ -47,7 +47,7 @@ export function createHover(root: HTMLElement, ctx: () => { list: HTMLElement[];
         // portada: la carta se endereza y sube; las vecinas le hacen sitio. Basta con hacerlo al cambiar de carta
         if (h !== last) soften(el, "lift", own ? { x: 0, y: -0.035 * tall, scale: 1.1, rotation: -pose.rotation * 0.8 } : { x: (Math.sign(d) * 26 / Math.abs(d)) / k, y: 0, scale: 1, rotation: Math.sign(d) * 2 / Math.abs(d) },
           own ? { duration: 0.55, ease: "back.out(1.7)" } : { duration: 0.6, ease: "power3.out" });
-      } else if (h !== last) soften(el, "lift", { x: 0, y: 0, scale: own ? 1.025 : 1, rotation: 0 }, { duration: 0.6, ease: "power3.out" });
+      } else if (h !== last) soften(el, "lift", { x: 0, y: 0, scale: own ? (album ? 1.14 : 1.025) : 1, rotation: 0 }, { duration: 0.6, ease: "power3.out" });
     });
     last = h;
   };

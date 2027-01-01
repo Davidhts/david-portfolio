@@ -121,6 +121,20 @@
    "t": 14,
    "w": 540,
    "crf": 28
+  },
+  "tj-coches": {
+   "src": "tj beggining - social media strategy/IMG_7969.MOV",
+   "t": 10,
+   "w": 720,
+   "crf": 28,
+   "rot": "crop=1080:900:0:740,"
+  },
+  "tj-yo-reel": {
+   "src": "tj beggining - social media strategy/copy_4003EF18-D8BB-4647-A548-F893BCF0353F.mov",
+   "ss": 25.5,
+   "t": 12,
+   "w": 540,
+   "crf": 28
   }
  },
  "image": {
@@ -725,7 +739,13 @@
    "max": 1400
   },
   "tj-foto-1": {
-   "src": "tj beggining - social media strategy/foto con TJ 1.jpeg"
+   "src": "tj beggining - social media strategy/foto con TJ 1.jpeg",
+   "crop": [
+    0,
+    110,
+    576,
+    1010
+   ]
   },
   "tj-foto-la": {
    "src": "tj beggining - social media strategy/foto con tj en los angeles.jpeg",
@@ -735,6 +755,56 @@
     1000,
     1240
    ]
+  },
+  "tj-koenigsegg": {
+   "src": "tj beggining - social media strategy/8717e626-9206-4e32-a62f-bfe7c97fa358.jpg",
+   "crop": [
+    0,
+    450,
+    2880,
+    4450
+   ],
+   "max": 1100
+  },
+  "tj-vapi": {
+   "src": "tj beggining - social media strategy/IMG_6516.HEIC",
+   "max": 900
+  },
+  "tj-lambo": {
+   "src": "tj beggining - social media strategy/IMG_6642.JPG",
+   "max": 1000
+  },
+  "tj-oficina": {
+   "src": "tj beggining - social media strategy/IMG_7097.HEIC",
+   "max": 900
+  },
+  "tj-puerta": {
+   "src": "tj beggining - social media strategy/IMG_7675.HEIC",
+   "max": 1000
+  },
+  "tj-vegas": {
+   "src": "tj beggining - social media strategy/IMG_7921.HEIC",
+   "max": 900
+  },
+  "tj-ferrari": {
+   "src": "tj beggining - social media strategy/IMG_8272.JPG",
+   "crop": [
+    0,
+    1300,
+    3300,
+    5200
+   ],
+   "max": 1000
+  },
+  "tj-foto-2": {
+   "src": "tj beggining - social media strategy/foto con TJ 2.jpeg",
+   "crop": [
+    0,
+    130,
+    576,
+    930
+   ],
+   "max": 1000
   }
  }
 }

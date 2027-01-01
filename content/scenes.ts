@@ -2,7 +2,7 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "fotos" | "tablero";
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "collage" | "tablero";
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume" | "grafito";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean };
@@ -87,12 +87,13 @@ export const scenes: Scene[] = [
       c("v/tj-reel-3"), c("v/tj-hardknocks", { sound: true }), c("v/tj-reel-4"), c("v/tj-reel-2"),
       c("i/tj-05"), c("i/tj-04"), c("i/tj-06"),
       c("i/tj-texto-2"), c("i/tj-03"), c("i/tj-texto-1"), c("i/tj-texto-3"),
-      c("i/tj-foto-1"), c("i/tj-foto-la"),
+      c("i/tj-vegas"), c("i/tj-puerta"), c("i/tj-foto-1"), c("i/tj-lambo"), c("i/tj-koenigsegg"), c("i/tj-oficina"),
+      c("i/tj-vapi"), c("v/tj-yo-reel"), c("i/tj-foto-la"), c("i/tj-foto-2"), c("i/tj-ferrari"), c("v/tj-coches"),
     ],
     steps: [
       st("trailer", 1, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
       st("tablero", 4, t("Un plan *para todo*", "A plan *for everything*"), t("Pasé a llevar su marca personal: la estrategia, el contenido y el embudo que responde a cada mensaje.", "I went on to run his personal brand: the strategy, the content and the funnel that answers every message.")),
-      st("fotos", 11, t("También *en persona*", "In person, *too*"), t("Con TJ, junto al mar y en Los Ángeles.", "With TJ, by the sea and in Los Angeles.")),
+      st("collage", 11, t("También *en persona*", "In person, *too*"), t("Con TJ y trabajando desde cualquier sitio.", "With TJ, and working from anywhere.")),
     ],
   },
   {

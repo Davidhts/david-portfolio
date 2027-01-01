@@ -46,7 +46,7 @@ header { position: relative; z-index: 50; display: grid; grid-template-columns: 
 .card { --r: 20px; --f: 7px; }
 .card.phone { --r: 26px; }
 .hero .card { --r: 18px; --f: 3.5px; cursor: pointer; }
-.hero .card[data-over] { z-index: 60 !important; }
+.hero .card[data-over], .cards[data-album] .card[data-over] { z-index: 60 !important; }
 .card img, .card video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r); outline: 1px solid transparent; background: var(--pill); box-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 1px 2px rgb(0 0 0 / .10), 0 18px 40px -14px rgb(0 0 0 / .28); }
 .tilt::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--r); box-shadow: 0 30px 50px -16px rgb(0 0 0 / .5); opacity: .002; transition: opacity .45s; }
 .card[data-over] .tilt::after { opacity: 1; }
