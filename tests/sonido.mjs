@@ -17,7 +17,7 @@ const r = await p.locator(".sound input").boundingBox(); const ruta = paso();
 await p.mouse.move(r.x + r.width * 0.7, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width * 0.35, r.y + r.height / 2, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(500);
 s = await v(); ok("arrastrar baja el volumen", s.vol > 0.1 && s.vol < 0.5, s.vol);
 const antes = s.vol; await p.keyboard.press("ArrowRight"); await p.waitForTimeout(300); s = await v(); ok("flecha sube el volumen sin cambiar de sección", s.vol > antes && paso() === ruta, s.vol);
-await pulsa(); await p.waitForTimeout(600); s = await v(); ok("se silencia", s.mudo && !s.pausa && s.bucle);
+await pulsa(); await p.waitForTimeout(600); s = await v(); ok("se silencia", s.mudo && !s.pausa && s.bucle, JSON.stringify(s));
 await p.waitForTimeout(1500); await pulsa(); await p.waitForTimeout(400); s = await v(); ok("al volver a activarlo, otra vez desde el principio", !s.mudo && s.t < 1 && s.vol > 0.1, JSON.stringify(s));
 await p.mouse.move(300, 200); await p.keyboard.press("Tab"); await p.evaluate(() => document.activeElement.blur()); await p.mouse.wheel(0, 100); await p.waitForTimeout(1200); s = await v(); ok("al pasar de parte se silencia", s.mudo && paso() !== ruta, paso());
 await abrir(); await pulsa(); await p.waitForTimeout(500); await p.evaluate((t) => { document.querySelector(".sound").parentElement.querySelector("video").currentTime = t; }, s.dur - 1.6); await p.waitForTimeout(2200); s = await v();
