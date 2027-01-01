@@ -32,23 +32,19 @@ export function deck(i: number, b: Box, a: Area): Pose {
 
 /** Paso de los nodos: el vídeo terminado a la derecha y, entre el texto y él, el sitio del esquema. */
 export function flow(a: Area, r: number) {
-  const left = -a.W / 2 + a.W * TEXT, room = a.W / 2 - 40 - left, h = Math.min(a.H * 0.86, (room * 0.345) / r), w = h * r;
-  const k = Math.min((room - w) / 612, (a.H * 0.97) / 600); // el esquema mide 612 x 600
-  return { k, x: a.W / 2 - 40 - w - 612 * k, y: -300 * k, w, h, cx: a.W / 2 - 40 - w / 2 };
-}
-
-/** Un esquema que ocupa todo el hueco, a la derecha del texto. */
-export function board(a: Area, w: number) {
-  const left = -a.W / 2 + a.W * TEXT + 10, room = a.W / 2 - 36 - left, k = Math.min(room / w, (a.H * 0.97) / 600);
-  return { k, x: left + (room - w * k) / 2, y: -300 * k, h: 0 };
+  const left = -a.W / 2 + a.W * (TEXT - 0.012), room = a.W / 2 - 32 - left, h = Math.min(a.H * 0.86, (room * 0.31) / r), w = h * r;
+  const k = Math.min((room - w) / 682, (a.H * 0.97) / 600); // el esquema mide 680 x 600
+  return { k, x: a.W / 2 - 32 - w - 681 * k, y: -300 * k, w, h, cx: a.W / 2 - 32 - w / 2 };
 }
 
 /** El vídeo final en el centro y sus ocho escenas alrededor. Columna (en anchos de escena desde el borde del vídeo), fila, altura y giro. */
 const SET = [[0.34, -0.5, 1.02, -2], [0.34, 0.5, 1, 1.5], [1.26, -0.43, 0.92, -4], [1.26, 0.55, 0.9, 3]];
 
 /** Avatares flotando: dos filas al tresbolillo. x en anchos de carta, y en altos, alto, giro, profundidad y orden. */
-const CLOUD = [[-2.1, -0.53, 0.94, -4, -30, 12], [-1.04, -0.47, 1.04, 2, 30, 16], [0, -0.56, 0.96, -1.5, 0, 14], [1.05, -0.48, 1.05, 3, 35, 17], [2.12, -0.54, 0.95, 4, -20, 12],
-  [-1.6, 0.5, 1.02, 3, 25, 18], [-0.53, 0.55, 0.95, -2.5, 0, 15], [0.54, 0.5, 1.04, 2, 40, 19], [1.62, 0.55, 0.97, -3, 5, 14]];
+const CLOUD = [[-1.84, -0.47, 0.95, -5, -30, 12], [-0.93, -0.43, 1.04, 2, 30, 16], [0, -0.5, 0.97, -1.5, 0, 14], [0.93, -0.43, 1.05, 3, 35, 17], [1.85, -0.48, 0.95, 5, -20, 12],
+  [-1.4, 0.46, 1.02, 3.5, 25, 18], [-0.47, 0.5, 0.96, -2.5, 0, 15], [0.47, 0.45, 1.04, 2, 40, 19], [1.41, 0.5, 0.97, -3.5, 5, 14]];
+/** Un avatar y sus versiones: el original grande y cuatro cartas alrededor de un centro. x en anchos y y en altos de versión, alto, giro, giro 3D, z y orden. */
+const LIVES = [[0.5, -0.49, 1.02, 2.5, -3, 10, 16], [1.42, -0.45, 0.97, 4.5, -9, -10, 14], [0.56, 0.49, 0.98, -2.5, -3, 20, 18], [1.48, 0.5, 1.02, 2, -9, 0, 15]];
 const TWIN: Record<number, number> = { 9: 0, 10: 5, 11: 7, 12: 2 }; // cada vídeo con sonido sale de su avatar
 
 export function poses(layout: Layout, cards: Card[], focus: number, a: Area, spots: Spot[] = []): Pose[] {
@@ -64,18 +60,23 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area, spo
       return { ...base, x: o * step, y: y + o * o * h * 0.017, scale: h / s.h, rotation: o * 4, zIndex: 20 - Math.abs(o) };
     });
   }
-  if (layout === "avatares" || layout === "trio" || layout === "flujo" || layout === "vidas" || layout === "idea" || layout === "diez" || layout === "rodaje") {
+  if (layout === "avatares" || layout === "trio" || layout === "flujo" || layout === "vidas" || layout === "rodaje") {
     const room = a.W / 2 - 36 - left, cx = left + room / 2, off = (i: number, d: number): Pose => ({ ...base, x: d < 0 ? left - b[i].w * 0.2 : a.W * 0.72, y: 0, scale: 0.7, rotation: d * 5, autoAlpha: 0, zIndex: 5 });
-    const h = Math.min(a.H * 0.47, room / (r0(b[0]) * 5.35)), w = h * r0(b[0]), wide = Math.min(1.3, room / (w * 5.35)); // en pantallas anchas y bajas se separan
+    const h = Math.min(a.H * 0.495, room / (r0(b[0]) * 4.75)), w = h * r0(b[0]), wide = Math.min(1.07, room / (w * 4.75)); // en pantallas anchas y bajas se separan
     const cloud = (i: number, j = i): Pose => { const q = CLOUD[j]; return { ...base, x: cx + q[0] * w * wide, y: q[1] * h, z: q[4], scale: (h * q[2]) / b[i].h, rotation: q[3], zIndex: q[5] }; };
     // tres vídeos de pie: el del medio delante, los otros a los lados mirando hacia él
     const r = r0(b[9]), H = Math.min(a.H * 0.93, room / (r * 2.74)), T = (i: number, o: number): Pose => ({ ...base, x: cx + o * H * r * 0.92, y: o ? a.H * 0.012 : 0, z: o ? 0 : 40, rotation: o * 1.5, rotationY: -o * 13, scale: (H * (o ? 0.9 : 0.97)) / b[i].h, zIndex: o ? 18 : 20 });
     const f = flow(a, r0(b[12]));
-    if (layout === "vidas" || layout === "idea" || layout === "diez") return b.map((_, i) => off(i, i < 13 ? -1 : 1)); // aquí manda el esquema, las cartas esperan fuera
+    // el original (el de la montaña) a la izquierda y sus cuatro versiones, que salen de detrás de él
+    const vr = r0(b[22]), vh = Math.min(a.H * 0.49, room / (r0(b[7]) * 1.72 + vr * 1.98)), vw = vh * vr, oh = vh * 1.72, ow = oh * r0(b[7]), x0 = cx - (ow + vw * 1.96) / 2;
+    const first: Pose = { ...base, x: x0 + ow / 2, y: 0, z: 50, rotation: -3, rotationY: 7, scale: oh / b[7].h, zIndex: 24 };
+    const life = (i: number, on: boolean): Pose => { const q = LIVES[i - 22]; return on ? { ...base, x: x0 + ow + q[0] * vw - vw * 0.03, y: q[1] * vh, z: q[5], scale: (vh * q[2]) / b[i].h, rotation: q[3], rotationY: q[4], zIndex: q[6] } : { ...first, scale: (vh * 0.8) / b[i].h, autoAlpha: 0, zIndex: 8 }; };
+    if (layout === "vidas") return b.map((_, i) => i === 7 ? first : i > 21 ? life(i, true) : off(i, i < 13 ? -1 : 1));
     if (layout === "rodaje") {
       const mr = r0(b[13]), mh = Math.min(a.H * 0.95, (room * 0.42) / mr), mw = mh * mr, side = (room - mw) / 2, sh = Math.min(a.H * 0.49, (side * 0.62) / mr), sw = sh * mr, gap = Math.min(1.25, side / (sw * 1.76));
       return b.map((_, i) => {
         if (i < 13) return off(i, -1);
+        if (i > 21) return life(i, false);
         if (i === 13) return { ...base, x: cx, y: 0, z: 60, scale: mh / b[i].h, zIndex: 30 };
         const o = i - 14, d = o % 2 ? 1 : -1, q = SET[o >> 1]; // pares a la izquierda, impares a la derecha
         return { ...base, x: cx + d * (mw / 2 + q[0] * sw * gap), y: q[1] * sh * 1.03 + (d > 0 ? sh * 0.03 : 0), z: q[0] > 1 ? -40 : 0, scale: (sh * q[2]) / b[i].h, rotation: -d * q[3], rotationY: -d * 14, zIndex: q[0] > 1 ? 12 : 16 };
@@ -91,6 +92,8 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area, spo
         return off(i, 1);
       }
       if (i >= 9 && i < 12) { const q = T(i, i - 10); return { ...q, scale: q.scale * 0.8, autoAlpha: 0, zIndex: 6 }; } // se apagan en su sitio, sin cruzarse con los nodos
+      if (i === 7) return { ...first, scale: first.scale * 0.82, autoAlpha: 0 };
+      if (i > 21) return life(i, false);
       return i === 12 ? { ...base, x: f.cx, y: 0, scale: f.h / b[i].h, zIndex: 20 } : off(i, i < 12 ? -1 : 1);
     });
   }

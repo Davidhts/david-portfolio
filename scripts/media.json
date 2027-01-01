@@ -294,8 +294,8 @@
    "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
    "ss": 19.0,
    "t": 2.7,
-   "w": 340,
-   "crf": 27,
+   "w": 480,
+   "crf": 26,
    "rot": "crop=942:1254:72:372,",
    "boom": true
   },
@@ -303,8 +303,8 @@
    "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
    "ss": 22.3,
    "t": 2.1,
-   "w": 340,
-   "crf": 27,
+   "w": 480,
+   "crf": 26,
    "rot": "crop=864:1152:108:240,",
    "boom": true
   },
@@ -312,26 +312,17 @@
    "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
    "ss": 15.2,
    "t": 1.6,
-   "w": 340,
-   "crf": 27,
+   "w": 480,
+   "crf": 26,
    "rot": "crop=870:1158:186:252,",
-   "boom": true
-  },
-  "va-calle": {
-   "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
-   "ss": 40.9,
-   "t": 1.9,
-   "w": 340,
-   "crf": 27,
-   "rot": "crop=918:1224:84:288,",
    "boom": true
   },
   "va-espejo": {
    "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
    "ss": 43.1,
    "t": 2.0,
-   "w": 340,
-   "crf": 27,
+   "w": 480,
+   "crf": 26,
    "rot": "crop=966:1287:60:312,",
    "boom": true
   },

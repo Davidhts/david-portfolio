@@ -12,7 +12,6 @@ import { guessPower, onPower, power, startWatch, watchPower } from "@/lib/power"
 import { Backdrop } from "./Backdrop";
 import { MacView } from "./Mac";
 import { Flow } from "./Flow";
-import { Ten } from "./Ten";
 import { MapView } from "./Mapa";
 import { Sound } from "./Sound";
 import { Timeline } from "./Timeline";
@@ -20,7 +19,6 @@ import { Words } from "./Words";
 
 type At = { scene: number; step: number };
 type View = "recorrido" | "capacidades" | "sobre";
-const GRAPH: Partial<Record<Layout, true>> = { vidas: true, idea: true, diez: true }; // pasos que son un esquema, sin cartas
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const urlOf = (lang: Lang, a: At) => `${BASE}/${lang}/${a.scene ? scenes[a.scene].id + "/" : ""}${a.step ? `?paso=${a.step + 1}` : ""}`;
@@ -144,7 +142,8 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
         const t0 = Math.max(0.3, fly * 0.74) + n * 0.07;
         glide(el, { autoAlpha: 1 }, { duration: 0.22, delay: t0, ease: "none" });
         glide(el, { x: q.x, y: q.y, scale: q.scale, rotation: q.rotation }, { duration: 0.95, delay: t0, ease: "back.out(1.15)" });
-      } else glide(el, p[i], { duration: 0.75, ease: "power3.inOut" });
+      } else if (step.layout === "vidas" && i > 21) { const { autoAlpha: _, ...to } = p[i]; put(el, { ...poseOf(el)!, x: p[7].x, y: p[7].y }); glide(el, { autoAlpha: 1 }, { duration: 0.12, delay: 0.42 + (i - 22) * 0.1, ease: "none" }); glide(el, to, { duration: 0.85, delay: 0.42 + (i - 22) * 0.1, ease: "back.out(1.2)" }); }
+      else glide(el, p[i], { duration: 0.75, ease: "power3.inOut" });
     });
     // un vídeo solo se reproduce si su carta se ve, y arranca cuando las cartas ya han llegado
     playRef.current = () => {
@@ -153,7 +152,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       const vids = near.filter((i) => scene.cards[i].video), one = vids.includes(step.focus) ? step.focus : vids[0];
       cards().forEach((el, i) => { const v = el.querySelector("video"); if (!v) return; if (power() === 2 && step.layout === "avatares" ? near.includes(i) && i % 4 === 0 : power() && step.layout !== "avatares" ? i === one || (!v.muted && near.includes(i)) : near.includes(i)) { const k = near.indexOf(i), run = () => { v.play().catch(() => {}); }; if (k > (step.layout === "rodaje" ? 0 : 2) && v.paused) later.current.push(gsap.delayedCall(k * (step.layout === "rodaje" ? 0.22 : 0.11), run)); else run(); } else v.pause(); });
       // los tres anuncios grandes se abren mientras se ven los avatares: al pasar de slide ya están listos
-      if (step.layout === "avatares" && power() < 2) later.current.push(gsap.delayedCall(1, () => watchPower(5))); // nueve vídeos a la vez: si el equipo no puede, se quedan tres
+      if (["avatares", "vidas", "rodaje"].includes(step.layout) && power() < 2) later.current.push(gsap.delayedCall(1, () => watchPower(5))); // muchos vídeos a la vez: si el equipo no puede, se quedan unos pocos
       if (step.layout === "avatares") [1, 2, 3].forEach((n) => later.current.push(gsap.delayedCall(1.2 + n * 0.35, () => { const el = cards()[8 + n], v = el?.querySelector("video"); if (el) put(el, { ...p[8 + n], autoAlpha: 0.005, zIndex: 4 }); if (v && v.preload === "none") { v.preload = "metadata"; v.load(); } })));
     };
     later.current.forEach((q) => q.kill()); wait.current?.kill(); wait.current = gsap.delayedCall(still ? 0 : intro ? 2 : L.arrived ? 0.75 : step.layout === "trio" ? 0.85 : 0.5 + fly * 0.9, () => playRef.current());
@@ -170,7 +169,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   // las imágenes siguen al ratón; durante una transición se quedan quietas
   useEffect(() => {
     if (calm()) return;
-    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", album: scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "mapa", off: live.current.busy || scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "flujo" || !!GRAPH[scenes[live.current.at.scene].steps[live.current.at.step]?.layout] }));
+    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", album: scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "mapa", off: live.current.busy || scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "flujo" }));
   }, []);
 
   // al cambiar el tamaño de la ventana, recolocar sin animar
@@ -283,7 +282,8 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
 
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
         {mapStep && Math.abs(at.scene - mapAt) <= 1 && <MapView stop={mapStep.stop!} pin={mapStep.pin!} turn={mapStep.turn ?? 0} on={mapOn} lang={lang} />}
-        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "mapa" || undefined} data-avatares={step.layout === "avatares" || undefined} data-trio={step.layout === "trio" || undefined} data-flujo={step.layout === "flujo" || undefined} data-rodaje={step.layout === "rodaje" || undefined} data-mac={(scene.mac && !flat) || undefined}>
+        {flowAt >= 0 && Math.abs(at.scene - flowAt) <= 1 && <div className="puntos" data-on={(step.layout === "flujo" && view === "recorrido") || undefined} data-warm={near("flujo") || undefined} aria-hidden />}
+        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "mapa" || undefined} data-avatares={step.layout === "avatares" || undefined} data-trio={step.layout === "trio" || undefined} data-flujo={step.layout === "flujo" || undefined} data-vidas={step.layout === "vidas" || undefined} data-rodaje={step.layout === "rodaje" || undefined} data-mac={(scene.mac && !flat) || undefined}>
           {scene.cards.map((k, i) => (
             <figure key={k.m} className={`card ${k.w / k.h < 0.62 ? "phone" : ""}`} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">
@@ -292,18 +292,14 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} decoding="async" style={{ objectPosition: k.pos }} />}
               {k.pops && <i className="dim" style={{ top: `${Math.min(...k.pops.map((q) => q.box[1]))}%` }} />}
               {k.pops?.map((q) => <i key={q.m} className="pop" style={{ left: `${q.box[0]}%`, top: `${q.box[1]}%`, width: `${q.box[2]}%`, height: `${q.box[3]}%`, backgroundImage: `url(${BASE}/media/${q.m}.webp)` }}><i className="lens" style={{ backgroundImage: `url(${BASE}/media/${q.lens}.webp)` }} /></i>)}
+              {k.label && <em className="label">{k.label[lang]}</em>}
               {k.sound && <Sound lang={lang} active={(i === step.focus || (step.layout === "foco" && i > step.focus) || (step.layout === "trio" && i > step.focus && i < step.focus + 3)) && view === "recorrido"} />}
               </div>
               {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{(k.say ?? scenes.find((s) => s.id === k.go)!.name)[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>
             </figure>
           ))}
         </div>
-        {flowAt >= 0 && Math.abs(at.scene - flowAt) <= 1 && <>
-          <Flow id="flujo" on={step.layout === "flujo" && view === "recorrido"} here={near("flujo")} lang={lang} ratio={9 / 16} />
-          <Flow id="vidas" on={step.layout === "vidas" && view === "recorrido"} here={near("vidas")} lang={lang} ratio={1} />
-          <Flow id="idea" on={step.layout === "idea" && view === "recorrido"} here={near("idea")} lang={lang} ratio={1} />
-          <Ten on={step.layout === "diez" && view === "recorrido"} here={near("diez")} lang={lang} />
-        </>}
+        {flowAt >= 0 && Math.abs(at.scene - flowAt) <= 1 && <Flow on={step.layout === "flujo" && view === "recorrido"} here={near("flujo")} lang={lang} ratio={9 / 16} />}
         {macStep?.shot && Math.abs(at.scene - macAt) <= 1 && <MacView screens={scenes[macAt].mac!} shot={macStep.shot} screen={macStep.screen ?? 0} on={macOn} onFail={() => setFlat(true)} />}
         <div ref={textEl} className="text" style={{ "--t0": pace[0], "--gap": pace[1], "--t1": pace[2] } as React.CSSProperties} aria-live="polite" key={`${scene.id}-${at.step}`}>
           {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.brand && <>{scene.brand}<em /></>}{scene.when[lang]}</span></p>}

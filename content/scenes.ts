@@ -3,10 +3,10 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "mapa" | "tablero" | "foco" | "avatares" | "trio" | "flujo" | "vidas" | "idea" | "diez" | "rodaje";
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "mapa" | "tablero" | "foco" | "avatares" | "trio" | "flujo" | "vidas" | "rodaje";
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume" | "grafito" | "clinica" | "lila";
-export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean;
+export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean; label?: L;
   /** la imagen se oscurece y estos trozos suyos sobresalen en su sitio, cada uno con un recorte ampliado en una lupa. box: izquierda, arriba, ancho y alto en % */
   pops?: { m: string; lens: string; box: [number, number, number, number] }[] };
 export type Step = { layout: Layout; focus: number; title: L; body: L; badge?: "kickstarter";
@@ -160,15 +160,14 @@ export const scenes: Scene[] = [
   {
     id: "ia-video", kind: "proyecto", date: "2025-11", when: t("Noviembre de 2025", "November 2025"), name: t("Vídeos y avatares con IA", "AI videos & avatars"), color: "#d42a63", dark: true, thumb: "v/sterrato",
     // primero los nueve avatares en bucle (fila de arriba y fila de abajo, mezclados); después los tres anuncios y el vídeo de yoga, con sonido; al final el Lamborghini: el vídeo terminado y sus ocho escenas
-    cards: [...["rubia", "senor", "yoga", "gorra", "trenzas", "azul", "verde", "monte", "morado"].map((m) => c(`v/av-${m}`)),
-      ...["v/ad-s-3", "v/ad-s-1", "v/ad-s-2", "v/yoga"].map((m) => c(m, { sound: true })), c("v/sterrato", { sound: true }), ...[4, 6, 1, 8, 3, 2, 7, 5].map((n) => c(`v/la-${n}`))],
+    cards: [...["rubia", "senor", "yoga", "gorra", "trenzas", "azul", "verde", "monte", "morado"].map((m) => c(`v/av-${m}`, m === "monte" ? { label: t("El original", "The original") } : {})),
+      ...["v/ad-s-3", "v/ad-s-1", "v/ad-s-2", "v/yoga"].map((m) => c(m, { sound: true })), c("v/sterrato", { sound: true }), ...[4, 6, 1, 8, 3, 2, 7, 5].map((n) => c(`v/la-${n}`)),
+      ...["puerto", "coche", "espejo", "rodaje"].map((m) => c(`v/va-${m}`))],
     steps: [
       st("avatares", 0, t("Avatares *con IA*", "AI *avatars*"), t("Caras, voces y lugares creados con IA, sin grabar nada.", "Faces, voices and places made with AI, with nothing filmed.")),
       st("trio", 9, t("Anuncios que *hablan solos*", "Ads that *speak for themselves*"), t("Tres anuncios completos protagonizados por avatares.", "Three full ads starring avatars.")),
       st("flujo", 12, t("De una descripción *a un vídeo*", "From a description *to a video*"), t("Así se crea un avatar: se describe, se le da un producto y un guion, y empieza a hablar.", "How an avatar is made: describe it, hand it a product and a script, and it starts talking.")),
-      st("vidas", 12, t("Un avatar, *muchas vidas*", "One avatar, *many lives*"), t("La misma cara en otro lugar, con otra ropa y otra luz.", "The same face in another place, with other clothes and other light.")),
-      st("idea", 12, t("De una foto *a alguien nuevo*", "From a photo *to someone new*"), t("Una imagen de referencia se convierte en un prompt, y el prompt en avatares nuevos.", "A reference image becomes a prompt, and the prompt becomes new avatars.")),
-      st("diez", 12, t("Diez avatares *listos para usar*", "Ten avatars *ready to use*"), t("Cada uno con su prompt. Forman parte de mi curso, AI Avatars System.", "Each one with its prompt. They are part of my course, AI Avatars System.")),
+      st("vidas", 7, t("Un avatar, *muchas vidas*", "One avatar, *many lives*"), t("La misma cara en otro lugar, con otra ropa y otra luz.", "The same face in another place, with other clothes and other light.")),
       st("rodaje", 13, t("Nada de esto *se grabó*", "None of this *was filmed*"), t("Ocho escenas creadas con IA y montadas en un solo vídeo de un Lamborghini Sterrato.", "Eight AI-made scenes cut into a single Lamborghini Sterrato video.")),
     ],
   },

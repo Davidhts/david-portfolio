@@ -8,6 +8,10 @@ export function Sound({ lang, active }: { lang: Lang; active: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   const [vol, setVol] = useState(0.8);
+  const [small, setSmall] = useState(false), nap = useRef(0), lazy = useRef(false); lazy.current = small; // encogido: nadie lo usa
+  const wake = () => { clearTimeout(nap.current); setSmall(false); };
+  const doze = () => { clearTimeout(nap.current); nap.current = window.setTimeout(() => { if (!root.current?.matches(":hover")) setSmall(true); }, 1600); };
+  useEffect(() => { if (on) doze(); else wake(); return () => clearTimeout(nap.current); }, [on]);
   const video = () => root.current!.parentElement!.querySelector("video")!;
 
   const hush = () => {
@@ -31,7 +35,8 @@ export function Sound({ lang, active }: { lang: Lang; active: boolean }) {
   }, []);
 
   return (
-    <div ref={root} className="sound" data-on={on || undefined}>
+    <div ref={root} className="sound" data-on={on || undefined} data-small={(on && small) || undefined} onPointerEnter={(e) => { if (e.pointerType !== "touch") wake(); }} onPointerLeave={() => { if (on) doze(); }} onFocus={wake}
+      onClickCapture={(e) => { if (on && lazy.current) { e.stopPropagation(); wake(); doze(); } }}>
       <button onClick={toggle} aria-pressed={on} aria-label={on ? ui.mute[lang] : ui.unmute[lang]}>
         <svg viewBox="0 0 24 24" aria-hidden>
           <path className="body-s" d="M4 9.5v5a1 1 0 0 0 1 1h2.8l4.1 3.4a.9.9 0 0 0 1.5-.7V5.800a.9.9 0 0 0-1.500-.7L7.800 8.500H5a1 1 0 0 0-1 1Z" />
@@ -40,7 +45,7 @@ export function Sound({ lang, active }: { lang: Lang; active: boolean }) {
         <span><b>{ui.unmute[lang]}</b></span>
       </button>
       <label><input type="range" min={0} max={1} step={0.01} value={vol} disabled={!on} aria-label={ui.volume[lang]} style={{ "--v": vol } as React.CSSProperties}
-        onChange={(e) => { const n = +e.target.value, v = video(); gsap.killTweensOf(v); setVol(n); v.volume = n; }} /></label>
+        onChange={(e) => { const n = +e.target.value, v = video(); wake(); doze(); gsap.killTweensOf(v); setVol(n); v.volume = n; }} /></label>
     </div>
   );
 }

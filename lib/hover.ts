@@ -31,18 +31,18 @@ export function createHover(root: HTMLElement, ctx: () => { list: HTMLElement[];
     if (off || (h < 0 && (fan || !inZone))) { if (awake) rest(list); awake = false; last = -2; return; }
     awake = true; watchPower(0.3);
     const box = list.map((el) => el.getBoundingClientRect());
-    const L = power();
+    const L = power(), sings = !!list[0]?.parentElement?.querySelector(".sound[data-on]"); // con sonido, que el movimiento no moleste
     list.forEach((el, i) => {
       const pose = poseOf(el);
       if (!pose || !pose.autoAlpha) return;
       const r = box[i], d = i - h, own = i === h, w = parseFloat(el.style.width), tall = parseFloat(el.style.height), k = r.width / w;
       const dx = (x - r.left - r.width / 2) / (r.width / 2), dy = (y - r.top - r.height / 2) / (r.height / 2);
       // cuanto más grande la imagen, menos gira: el movimiento de los bordes queda igual de sutil
-      const max = fan ? 15 : gsap.utils.clamp(8, 17, 5600 / r.width);
+      const max = (fan ? 15 : gsap.utils.clamp(8, 17, 5600 / r.width)) * (sings ? 0.28 : 1);
       const far = own ? 1 : fan ? 0.25 : h < 0 ? 0.6 : 0.45;
       if (L < 2 && (own || fan || !L)) soften(el, "tilt", {
         ry: own && busy ? 0 : near(own ? dx : (x - r.left - r.width / 2) / 600) * max * far, rx: own && busy ? 0 : -near(own ? dy : (y - r.top - r.height / 2) / 400) * max * 0.8 * far, far: 2.6 * Math.max(w, tall),
-      }, { duration: 0.55, ease: "power3.out" });
+      }, { duration: sings ? 1.1 : 0.55, ease: "power3.out" });
       if (fan) {
         // portada: la carta se endereza y sube; las vecinas le hacen sitio. Basta con hacerlo al cambiar de carta
         if (h !== last) soften(el, "lift", own ? { x: 0, y: -0.035 * tall, scale: 1.1, rotation: -pose.rotation * 0.8 } : { x: (Math.sign(d) * 26 / Math.abs(d)) / k, y: 0, scale: 1, rotation: Math.sign(d) * 2 / Math.abs(d) },
