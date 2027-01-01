@@ -84,16 +84,16 @@ export const scenes: Scene[] = [
   {
     id: "tj", kind: "proyecto", date: "2025-02", when: t("Febrero de 2025", "February 2025"), name: t("Estrategia de marca personal", "Personal brand strategy"), brand: "TJ Millionaire Mentor", known: true, color: "#9a6a00", thumb: "i/tj-03",
     cards: [
-      c("v/tj-reel-2"), c("v/tj-hardknocks", { sound: true }), c("v/tj-reel-3"), c("v/tj-reel-4"),
-      c("i/tj-texto-2"), c("i/tj-03"), c("i/tj-texto-1"), c("i/tj-texto-3"),
-      c("i/tj-foto-1"), c("i/tj-foto-la"),
+      c("v/tj-reel-3"), c("v/tj-hardknocks", { sound: true }), c("v/tj-reel-4"), c("v/tj-reel-2"),
       c("i/tj-05"), c("i/tj-04"), c("i/tj-06"),
+      c("i/tj-foto-1"), c("i/tj-foto-la"),
+      c("i/tj-texto-2"), c("i/tj-03"), c("i/tj-texto-1"), c("i/tj-texto-3"),
     ],
     steps: [
       st("trailer", 1, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
-      st("muro", 4, t("De los vídeos a *la marca*", "From videos to *the brand*"), t("Pasé a llevar su marca personal y toda la estrategia de contenido.", "I went on to run his personal brand and the whole content strategy.")),
-      st("fotos", 8, t("También *en persona*", "In person, *too*"), t("Con TJ, junto al mar y en Los Ángeles.", "With TJ, by the sea and in Los Angeles.")),
-      st("tablero", 10, t("Un plan *para todo*", "A plan *for everything*"), t("Su Instagram, el tablero con toda la estrategia y el embudo que responde a cada mensaje.", "His Instagram, the board with the whole strategy and the funnel that answers every message.")),
+      st("tablero", 4, t("Un plan *para todo*", "A plan *for everything*"), t("Su Instagram, el tablero con toda la estrategia y el embudo que responde a cada mensaje.", "His Instagram, the board with the whole strategy and the funnel that answers every message.")),
+      st("fotos", 7, t("También *en persona*", "In person, *too*"), t("Con TJ, junto al mar y en Los Ángeles.", "With TJ, by the sea and in Los Angeles.")),
+      st("muro", 9, t("De los vídeos a *la marca*", "From videos to *the brand*"), t("Pasé a llevar su marca personal y toda la estrategia de contenido.", "I went on to run his personal brand and the whole content strategy.")),
     ],
   },
   {
