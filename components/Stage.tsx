@@ -123,7 +123,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
     playRef.current = () => {
       const near = p.map((q, i) => ({ q, i, w: baseSize(scene.cards[i], a).w * q.scale })).filter(({ q, w }) => q.autoAlpha && q.x - w / 2 < a.W / 2 - 30 && q.x + w / 2 > -a.W / 2 + 30).map(({ i }) => i);
       const vids = near.filter((i) => scene.cards[i].video), one = vids.includes(step.focus) ? step.focus : vids[0];
-      cards().forEach((el, i) => { const v = el.querySelector("video"); if (!v) return; if (power() ? i === one : near.includes(i)) v.play().catch(() => {}); else v.pause(); });
+      cards().forEach((el, i) => { const v = el.querySelector("video"); if (!v) return; if (power() ? i === one || (!v.muted && near.includes(i)) : near.includes(i)) v.play().catch(() => {}); else v.pause(); });
     };
     wait.current?.kill(); wait.current = gsap.delayedCall(still ? 0 : intro ? 2 : L.arrived ? 0.75 : 0.5, () => playRef.current());
     if (!still) {
@@ -235,14 +235,14 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
         <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "collage" || undefined}>
           {scene.cards.map((k, i) => (
-            <figure key={k.m} className={`card ${k.w / k.h < 0.62 ? "phone" : ""} ${k.lens ? "lit" : ""}`} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
+            <figure key={k.m} className={`card ${k.w / k.h < 0.62 ? "phone" : ""}`} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">
               {k.video
                 ? <video src={`${BASE}/media/${k.m}.mp4`} poster={`${BASE}/media/${k.m}.webp`} muted loop playsInline preload="none" style={{ objectPosition: k.pos }} />
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} decoding="async" style={{ objectPosition: k.pos }} />}
-              {k.dim && <i className="dim" />}
-              {k.lens && <i className="lens" style={{ backgroundImage: `url(${BASE}/media/${k.lens}.webp)` }} />}
-              {k.sound && <Sound lang={lang} active={i === step.focus && view === "recorrido"} />}
+              {k.pops && <i className="dim" />}
+              {k.pops?.map((q) => <i key={q.m} className="pop" style={{ left: `${q.box[0]}%`, top: `${q.box[1]}%`, width: `${q.box[2]}%`, height: `${q.box[3]}%`, backgroundImage: `url(${BASE}/media/${q.m}.webp)` }}><i className="lens" style={{ backgroundImage: `url(${BASE}/media/${q.lens}.webp)` }} /></i>)}
+              {k.sound && <Sound lang={lang} active={(i === step.focus || (step.layout === "foco" && i > step.focus)) && view === "recorrido"} />}
               </div>
               {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{(k.say ?? scenes.find((s) => s.id === k.go)!.name)[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>
             </figure>

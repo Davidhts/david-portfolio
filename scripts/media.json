@@ -149,6 +149,34 @@
    "w": 540,
    "crf": 28,
    "rot": "scale=1080:1920,crop=1080:1050:0:560,setpts=2*PTS,split[a][b];[b]reverse[c];[a][c]concat,"
+  },
+  "eve-s-avatar": {
+   "src": "eve social media strategy/eve avatar .mp4",
+   "t": 45,
+   "w": 480,
+   "crf": 28,
+   "audio": true
+  },
+  "eve-s-14": {
+   "src": "eve social media strategy/14_3.mp4",
+   "t": 41,
+   "w": 480,
+   "crf": 28,
+   "audio": true
+  },
+  "eve-s-18": {
+   "src": "eve social media strategy/18_3.mp4",
+   "t": 50,
+   "w": 480,
+   "crf": 28,
+   "audio": true
+  },
+  "eve-s-avatar-2": {
+   "src": "eve social media strategy/eve avatar 2.mp4",
+   "t": 34,
+   "w": 360,
+   "crf": 28,
+   "audio": true
   }
  },
  "image": {
@@ -878,6 +906,15 @@
     1455
    ],
    "up": 4
+  },
+  "eve-05": {
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02.jpeg",
+   "crop": [
+    0,
+    337,
+    946,
+    1458
+   ]
   }
  }
 }

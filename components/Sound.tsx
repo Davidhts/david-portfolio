@@ -17,6 +17,7 @@ export function Sound({ lang, active }: { lang: Lang; active: boolean }) {
   const toggle = () => {
     if (on) return hush();
     const v = video(), level = vol || 0.8;
+    dispatchEvent(new Event("silencio")); // si sonaba otro vídeo, se calla
     gsap.killTweensOf(v); setVol(level); setOn(true);
     v.currentTime = 0; v.volume = level; v.muted = false; v.loop = false;
     v.play().catch(() => {});

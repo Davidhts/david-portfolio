@@ -6,10 +6,8 @@ export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "man
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume" | "grafito";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean;
-  /** captura oscurecida, con luz solo en los reels que salen de ella */
-  dim?: boolean;
-  /** recorte que se ve ampliado dentro de una lupa */
-  lens?: string };
+  /** la imagen se oscurece y estos trozos suyos sobresalen en su sitio, cada uno con un recorte ampliado en una lupa. box: izquierda, arriba, ancho y alto en % */
+  pops?: { m: string; lens: string; box: [number, number, number, number] }[] };
 export type Step = { layout: Layout; focus: number; title: L; body: L; badge?: "kickstarter" };
 export type Scene = {
   id: string;
@@ -105,12 +103,14 @@ export const scenes: Scene[] = [
     id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Marca de contenido con IA", "AI content brand"), brand: "Eve Keita", color: "#6d5be8", thumb: "i/eve-01",
     cards: [
       c("v/eve-1"), c("v/eve-2"), c("v/eve-3"),
-      c("i/eve-03", { dim: true }), c("i/eve-02"), c("i/eve-04"),
-      c("i/eve-r-60", { lens: "i/eve-v-60" }), c("i/eve-r-390", { lens: "i/eve-v-390" }), c("i/eve-r-155", { lens: "i/eve-v-155" }),
+      c("i/eve-03"),
+      c("i/eve-05", { pops: [{ m: "i/eve-r-155", lens: "i/eve-v-155", box: [33.30, 50.13, 33.40, 49.87] }, { m: "i/eve-r-60", lens: "i/eve-v-60", box: [33.30, 0.00, 33.40, 49.96] }, { m: "i/eve-r-390", lens: "i/eve-v-390", box: [66.70, 0.00, 33.30, 49.96] }] }),
+      c("i/eve-02"), c("i/eve-04"),
+      c("v/eve-s-avatar", { sound: true }), c("v/eve-s-14", { sound: true }), c("v/eve-s-18", { sound: true }), c("v/eve-s-avatar-2", { sound: true }),
     ],
     steps: [
       st("curvo", 1, t("Una marca de IA, *desde cero*", "An AI brand *from scratch*"), t("Estrategia, guiones, edición e imagen. Eve ponía la cámara y la voz.", "Strategy, scripts, editing and look. Eve brought the camera and the voice.")),
-      st("foco", 3, t("Reels de *390.000 vistas*", "Reels with *390,000 views*"), t("Otros llegaron a 155.000 y 60.500 vistas.", "Others reached 155,000 and 60,500 views.")),
+      st("foco", 4, t("Reels de *390.000 vistas*", "Reels with *390,000 views*"), t("Otros llegaron a 155.000 y 60.500 vistas.", "Others reached 155,000 and 60,500 views.")),
     ],
   },
   {
