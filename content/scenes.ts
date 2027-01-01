@@ -104,7 +104,7 @@ export const scenes: Scene[] = [
     cards: [
       c("v/eve-1"), c("v/eve-2"), c("v/eve-3"),
       c("i/eve-03"),
-      c("i/eve-06", { pops: [{ m: "i/eve-r-155", lens: "i/eve-v-155", box: [33.30, 68.94, 33.40, 31.06] }, { m: "i/eve-r-60", lens: "i/eve-v-60", box: [33.30, 37.72, 33.40, 31.11] }, { m: "i/eve-r-390", lens: "i/eve-v-390", box: [66.70, 37.72, 33.30, 31.11] }] }),
+      c("i/eve-06", { pops: [{ m: "i/eve-r-155", lens: "i/eve-v-155", box: [33.30, 70.52, 33.40, 29.48] }, { m: "i/eve-r-60", lens: "i/eve-v-60", box: [33.30, 40.88, 33.40, 29.54] }, { m: "i/eve-r-390", lens: "i/eve-v-390", box: [66.70, 40.88, 33.30, 29.54] }] }),
       c("i/eve-04"),
       c("v/eve-s-avatar", { sound: true }), c("v/eve-s-14", { sound: true }), c("v/eve-s-18", { sound: true }), c("v/eve-s-avatar-2", { sound: true }),
     ],
