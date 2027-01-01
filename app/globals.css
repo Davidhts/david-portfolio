@@ -144,6 +144,7 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 
 /* ambientes: cada proyecto puede tener su color y su fondo */
 .codigo { --panel: #17181b; --line: #303238; --pill: #25272c; --soft: #a9abb3; }
+.grafito { --panel: #212225; --line: #3b3d42; --pill: #2f3136; --soft: #b1b2b8; }
 .perfume { --panel: #1b110a; --line: #3d2b1e; --pill: #2c1d13; --soft: #bfab99; }
 .backdrop, .backdrop > *, .far, .sharp, .veil { position: absolute; inset: 0; }
 .backdrop { pointer-events: none; overflow: hidden; border-radius: inherit; }

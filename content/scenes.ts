@@ -4,7 +4,7 @@ export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
 export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "fotos" | "tablero";
 /** ambiente propio de un proyecto: colores y fondo */
-export type Tone = "codigo" | "perfume";
+export type Tone = "codigo" | "perfume" | "grafito";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean };
 export type Step = { layout: Layout; focus: number; title: L; body: L; badge?: "kickstarter" };
 export type Scene = {
@@ -82,7 +82,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "tj", kind: "proyecto", date: "2025-02", when: t("Febrero de 2025", "February 2025"), name: t("Estrategia de marca personal", "Personal brand strategy"), brand: "TJ Millionaire Mentor", known: true, color: "#9a6a00", thumb: "i/tj-03",
+    id: "tj", kind: "proyecto", date: "2025-02", when: t("Febrero de 2025", "February 2025"), name: t("Estrategia de marca personal", "Personal brand strategy"), brand: "TJ Millionaire Mentor", known: true, color: "#9a6a00", dark: true, tone: "grafito", thumb: "i/tj-03",
     cards: [
       c("v/tj-reel-3"), c("v/tj-hardknocks", { sound: true }), c("v/tj-reel-4"), c("v/tj-reel-2"),
       c("i/tj-05"), c("i/tj-04"), c("i/tj-06"),
