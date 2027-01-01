@@ -12,6 +12,7 @@ G = sys.argv[1]; rng = np.random.default_rng(7)
 K = math.pi / 180
 # x = longitud desde -60; y = Mercator, en grados
 my = lambda la: math.log(math.tan(math.pi / 4 + la * K / 2)) / K
+# México ya no es parada (David la quitó), pero sigue aquí porque la línea pasa cerca y así tiene detalle
 STOPS = [(-8.41, 43.36), (-118.24, 34.05), (-115.14, 36.17), (-99.13, 19.43), (-69.93, 18.49)]
 P = np.array([[a + 60, my(b)] for a, b in STOPS])
 BOX = (-92, -8, 92, 84)

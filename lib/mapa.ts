@@ -7,7 +7,7 @@ const PTS = 180;
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const ease = (k: number) => k * k * (3 - 2 * k);
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, z, -y);
-const legs = STOPS.slice(1).map((b, i) => { const a = STOPS[i], s = Math.hypot(b.x - a.x, b.y - a.y); return { a, b, s, high: s * (s > 60 ? 0.2 : 0.3) }; });
+const legs = STOPS.slice(1).map((b, i) => { const a = STOPS[i], s = Math.hypot(b.x - a.x, b.y - a.y); return { a, b, s, high: s * (s > 40 ? 0.2 : 0.3) }; });
 const onLeg = (i: number, k: number) => { const { a, b, high } = legs[i]; return V(mix(a.x, b.x, k), mix(a.y, b.y, k), mix(a.z, b.z, k) + 4 * high * k * (1 - k)); };
 
 /** Mapa low poly del viaje dentro de un canvas. Solo dibuja cuando algo se mueve. `place` recibe en píxeles dónde cae cada parada. */
@@ -73,12 +73,12 @@ export function createMapa(canvas: HTMLCanvasElement, url: string, place: (i: nu
     const i = Math.min(legs.length - 1, Math.floor(s.leg)), k = s.leg - i, { a, b, s: span } = legs[i], e = ease(k);
     const mid = Math.sin(Math.PI * k), x = mix(a.x, b.x, e), y = mix(a.y, b.y, e);
     // a mitad de vuelo la cámara sube lo justo para ver las dos puntas
-    const wide = Math.max(0, (span * (span > 60 ? 1.55 : 1.3)) / Math.min(1.5, size.w / size.h / 1.35) - Math.max(a.d, b.d)), d = (mix(a.d, b.d, e) + wide * mid ** 1.4) * (1 + s.far);
-    const tilt = (mix(a.tilt, b.tilt, e) + 7 * mid * (span > 60 ? 1 : 0.3) + s.far * 14 - s.my * 2.5) * Math.PI / 180, yaw = (mix(a.yaw, b.yaw, e) + s.turn + s.mx * 4) * Math.PI / 180;
+    const wide = Math.max(0, (span * (span > 40 ? 1.55 : 1.3)) / Math.min(1.5, size.w / size.h / 1.35) - Math.max(a.d, b.d)), d = (mix(a.d, b.d, e) + wide * mid ** 1.4) * (1 + s.far);
+    const tilt = (mix(a.tilt, b.tilt, e) + 7 * mid * (span > 40 ? 1 : 0.3) + s.far * 14 - s.my * 2.5) * Math.PI / 180, yaw = (mix(a.yaw, b.yaw, e) + s.turn + s.mx * 4) * Math.PI / 180;
     const z = mix(a.z, b.z, e); t3.copy(V(x, y, z));
     cam.position.set(t3.x + Math.sin(yaw) * Math.cos(tilt) * d, t3.y + Math.sin(tilt) * d, t3.z + Math.cos(yaw) * Math.cos(tilt) * d);
     cam.lookAt(t3); cam.aspect = size.w / size.h; cam.near = d * 0.1; cam.far = d * 6;
-    const open = span > 60 ? mid : mid * 0.5; // en pleno vuelo, el centro del viaje va al centro del hueco
+    const open = span > 40 ? mid : mid * 0.5; // en pleno vuelo, el centro del viaje va al centro del hueco
     cam.setViewOffset(size.w, size.h, size.w / 2 - mix(s.ax, size.w * 0.62, open), size.h / 2 - mix(s.ay, size.h * 0.44, open), size.w, size.h); cam.updateMatrixWorld();
     ground.focus.value.copy(t3); ground.reach.value = d * 1.75; ground.glow.value = d * 0.16;
     ground.pin.value.copy(k > 0.5 ? V(b.x, b.y, b.z) : V(a.x, a.y, a.z));
@@ -88,7 +88,7 @@ export function createMapa(canvas: HTMLCanvasElement, url: string, place: (i: nu
       l.arc.uniforms.head.value = l.shade.uniforms.head.value = h; l.arc.uniforms.dim.value = mix(1, 0.5, Math.max(0, Math.min(1, s.leg - j - 1)));
     });
     gl.render(scene, cam);
-    STOPS.forEach((p, j) => { t3.copy(V(p.x, p.y, p.z)).project(cam); const y = (1 - t3.y) / 2 * size.h, on = j === 0 ? 1 : (s.leg - j + 0.06) * 16; place(j, (t3.x + 1) / 2 * size.w, y, Math.max(0, Math.min(1, on, (y - 92) / 40))); }); // cerca del menú, el nombre se apaga
+    STOPS.forEach((p, j) => { t3.copy(V(p.x, p.y, p.z)).project(cam); const x = (t3.x + 1) / 2 * size.w, y = (1 - t3.y) / 2 * size.h, on = j === 0 ? 1 : (s.leg - j + 0.06) * 16; place(j, x, y, Math.max(0, Math.min(1, on, (y - 92) / 40, (x / size.w - 0.29) * 20))); }); // cerca del menú o del texto, el nombre se apaga
   };
 
   // se mueve con menos puntos si el equipo va lento y, al parar, se dibuja nítido
@@ -132,7 +132,7 @@ export function createMapa(canvas: HTMLCanvasElement, url: string, place: (i: nu
   fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); }).then(async (buf) => {
     if (dead) return;
     build(buf); meshes.forEach((m) => { m.visible = true; }); await gl.compileAsync(scene, cam); if (dead) return;
-    ready = true; points(best()); s.leg = 3.5; draw(); s.leg = 0; dirty = true; frame(); onReady(); // un primer dibujo con todo, sin enseñarlo, para que el primer vuelo no dé tirones
+    ready = true; points(best()); s.leg = legs.length - 0.5; draw(); s.leg = 0; dirty = true; frame(); onReady(); // un primer dibujo con todo, sin enseñarlo, para que el primer vuelo no dé tirones
   }).catch(() => canvas.dispatchEvent(new Event("webglcontextlost")));
 
   return {

@@ -5,7 +5,7 @@ export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
 export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "mapa" | "tablero" | "foco";
 /** ambiente propio de un proyecto: colores y fondo */
-export type Tone = "codigo" | "perfume" | "grafito" | "clinica";
+export type Tone = "codigo" | "perfume" | "grafito" | "clinica" | "lila";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean;
   /** la imagen se oscurece y estos trozos suyos sobresalen en su sitio, cada uno con un recorte ampliado en una lupa. box: izquierda, arriba, ancho y alto en % */
   pops?: { m: string; lens: string; box: [number, number, number, number] }[] };
@@ -115,12 +115,11 @@ export const scenes: Scene[] = [
       sp(1, [0.45, 0.83], 0, [[20, 0.5, 0.33, 0.56, -1.5, 20], [13, 0.165, 0.31, 0.5, -4, 14], [12, 0.84, 0.3, 0.5, 3.5, 15], [21, 0.25, 0.73, 0.42, 3, 22], [19, 0.79, 0.73, 0.36, -2.5, 23]], t("Primera parada: *Los Ángeles*", "First stop: *Los Angeles*"), t("Me fui a trabajar con TJ y su equipo en persona. El portátil, siempre abierto.", "I went to work with TJ and his team in person. Laptop always open.")),
       sp(1, [0.3, 0.84], -16, [[14, 0.17, 0.36, 0.6, -3, 16], [23, 0.58, 0.25, 0.43, 1.5, 14], [18, 0.58, 0.72, 0.5, -2, 22], [16, 0.85, 0.57, 0.6, 2.5, 20]], t("Sábados entre *superdeportivos*", "Saturdays among *supercars*"), t("Encuentros de coches y vídeos grabados allí mismo.", "Car meets, and videos filmed right there.")),
       sp(2, [0.44, 0.83], 0, [[17, 0.8, 0.4, 0.68, 2.5, 22], [22, 0.47, 0.3, 0.43, -1.5, 14], [11, 0.16, 0.38, 0.6, -3, 18]], t("*Las Vegas*, con Koenigsegg", "*Las Vegas*, with Koenigsegg"), t("Noviembre de 2025. En el Concours del Wynn conocí a Christian von Koenigsegg.", "November 2025. At the Wynn Concours I met Christian von Koenigsegg.")),
-      sp(3, [0.5, 0.55], 0, [], t("Rumbo al sur: *México*", "Heading south: *Mexico*"), t("Otro país y el mismo trabajo, con el portátil en la mochila.", "Another country, same work, laptop in the backpack.")),
-      sp(4, [0.3, 0.55], 0, [[15, 0.79, 0.48, 0.86, 2, 20]], t("Y a vivir *en el Caribe*", "And on to life *in the Caribbean*"), t("De abril a diciembre de 2026 viví y trabajé en República Dominicana.", "From April to December 2026 I lived and worked in the Dominican Republic.")),
+      sp(3, [0.3, 0.55], 0, [[15, 0.79, 0.48, 0.86, 2, 20]], t("Y a vivir *en el Caribe*", "And on to life *in the Caribbean*"), t("De abril a diciembre de 2026 viví y trabajé en República Dominicana.", "From April to December 2026 I lived and worked in the Dominican Republic.")),
     ],
   },
   {
-    id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Marca de contenido con IA", "AI content brand"), brand: "Eve Keita", color: "#6d5be8", thumb: "i/eve-01",
+    id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Marca de contenido con IA", "AI content brand"), brand: "Eve Keita", color: "#6d5be8", tone: "lila", thumb: "i/eve-01",
     cards: [
       c("v/eve-1"), c("v/eve-2"), c("v/eve-3"),
       c("i/eve-03"),

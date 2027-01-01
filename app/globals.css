@@ -150,6 +150,7 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 /* ambientes: cada proyecto puede tener su color y su fondo */
 .codigo { --panel: #17181b; --line: #303238; --pill: #25272c; --soft: #a9abb3; }
 .grafito { --panel: #212225; --line: #3b3d42; --pill: #2f3136; --soft: #b1b2b8; }
+.lila { --panel: #f5f1fa; --line: #ddd5e8; --pill: #ece6f4; --soft: #6b6575; }
 .clinica { --panel: #e9eef6; --line: #c6cfdd; --soft: #5d6778; }
 
 /* iMac 3D: va por detrás del texto; por abajo se funde antes de llegar a la línea de tiempo */
