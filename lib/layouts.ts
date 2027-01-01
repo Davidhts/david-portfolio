@@ -29,9 +29,12 @@ export function deck(i: number, b: Box, a: Area): Pose {
 
 /** Posición de cada carta. El origen es el centro de la zona central. */
 const ALBUM = [
-  // a la izquierda, los tres sitios de trabajo en columna; a la derecha, Koenigsegg con el vídeo de los coches debajo
-  [-0.615, -0.315, 0.37, -3, 9], [-0.36, -0.245, 0.49, 2, 12], [-0.07, -0.215, 0.55, -2, 20], [0.215, -0.24, 0.5, 2, 13], [0.535, -0.205, 0.57, -1.5, 21], [-0.625, 0.0, 0.36, 2.5, 8],
-  [-0.61, 0.31, 0.37, -2, 10], [-0.365, 0.24, 0.5, -2, 16], [-0.075, 0.28, 0.4, 1.5, 18], [0.065, 0.055, 0.29, 4, 26], [0.245, 0.265, 0.45, -2, 15], [0.55, 0.275, 0.37, 2, 24],
+  // a la izquierda, los tres sitios de trabajo en columna
+  [-0.615, -0.315, 0.37, -3, 8], [-0.625, 0.0, 0.37, 2, 9], [-0.61, 0.325, 0.36, -2, 8],
+  // arriba, las fotos grandes
+  [-0.36, -0.245, 0.49, 2, 12], [-0.065, -0.235, 0.53, -2, 20], [0.215, -0.24, 0.5, 2, 13], [0.55, -0.235, 0.52, -1.5, 21],
+  // abajo, el reel, la pantalla sobre el puente, la fiesta, y los coches pegados a Koenigsegg
+  [-0.37, 0.245, 0.5, -2, 16], [-0.07, 0.125, 0.29, 2.5, 24], [-0.06, 0.345, 0.32, -1.5, 18], [0.235, 0.255, 0.48, 2, 22], [0.57, 0.145, 0.3, -2, 25], [0.575, 0.37, 0.27, 1.5, 23],
 ];
 
 export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Pose[] {
@@ -65,7 +68,7 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
     const room = a.W / 2 - 44 - left, cx = left + room / 2, r = b.map((s) => s.w / s.h);
     const off = (i: number): Pose => ({ ...base, x: i < focus ? -a.W / 2 - b[i].w * 0.6 : a.W, y: 0, scale: 0.9, rotation: i < focus ? -6 : 6, autoAlpha: 0, zIndex: 5 });
     if (layout === "collage") {
-      // álbum de doce piezas que llena todo el hueco: x e y del centro, alto, giro y orden. El ancho total vale 1.5 altos
+      // álbum de trece piezas que llena todo el hueco: x e y del centro, alto, giro y orden. El ancho total vale 1.5 altos
       const H = a.H * 0.99, span = Math.min(room + 24, H * 1.62), kx = span / 1.5, k = Math.min(H, kx * 1.06);
       return b.map((s, i) => {
         const q = ALBUM[i - focus]; if (!q) return off(i);

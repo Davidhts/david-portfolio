@@ -135,6 +135,20 @@
    "t": 12,
    "w": 540,
    "crf": 28
+  },
+  "tj-fiesta": {
+   "src": "yobody/video of the party.MOV",
+   "t": 12,
+   "w": 540,
+   "crf": 28,
+   "rot": "scale=1080:1920,crop=1080:1500:0:400,"
+  },
+  "tj-pantalla": {
+   "src": "yobody/large screen preparation video.MOV",
+   "t": 1.7,
+   "w": 540,
+   "crf": 28,
+   "rot": "scale=1080:1920,crop=1080:1050:0:560,setpts=2*PTS,split[a][b];[b]reverse[c];[a][c]concat,"
   }
  },
  "image": {
@@ -774,10 +788,6 @@
    "src": "tj beggining - social media strategy/IMG_6642.JPG",
    "max": 1000
   },
-  "tj-oficina": {
-   "src": "tj beggining - social media strategy/IMG_7097.HEIC",
-   "max": 900
-  },
   "tj-puerta": {
    "src": "tj beggining - social media strategy/IMG_7675.HEIC",
    "max": 1000
@@ -790,21 +800,15 @@
    "src": "tj beggining - social media strategy/IMG_8272.JPG",
    "crop": [
     0,
-    1300,
-    3300,
-    5200
+    1250,
+    4000,
+    3900
    ],
-   "max": 1000
+   "max": 1100
   },
-  "tj-foto-2": {
-   "src": "tj beggining - social media strategy/foto con TJ 2.jpeg",
-   "crop": [
-    0,
-    130,
-    576,
-    930
-   ],
-   "max": 1000
+  "tj-billar": {
+   "src": "AI avatars and AI videos/IMG_7720.HEIC",
+   "max": 900
   }
  }
 }

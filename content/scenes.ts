@@ -87,8 +87,9 @@ export const scenes: Scene[] = [
       c("v/tj-reel-3"), c("v/tj-hardknocks", { sound: true }), c("v/tj-reel-4"), c("v/tj-reel-2"),
       c("i/tj-05"), c("i/tj-04"), c("i/tj-06"),
       c("i/tj-texto-2"), c("i/tj-03"), c("i/tj-texto-1"), c("i/tj-texto-3"),
-      c("i/tj-vegas"), c("i/tj-puerta"), c("i/tj-foto-1"), c("i/tj-lambo"), c("i/tj-koenigsegg"), c("i/tj-oficina"),
-      c("i/tj-vapi"), c("v/tj-yo-reel"), c("i/tj-foto-la"), c("i/tj-foto-2"), c("i/tj-ferrari"), c("v/tj-coches"),
+      c("i/tj-vegas"), c("i/tj-billar"), c("i/tj-vapi"),
+      c("i/tj-puerta"), c("i/tj-foto-1"), c("i/tj-lambo"), c("i/tj-koenigsegg"),
+      c("v/tj-yo-reel"), c("v/tj-pantalla"), c("i/tj-foto-la"), c("v/tj-fiesta"), c("v/tj-coches"), c("i/tj-ferrari"),
     ],
     steps: [
       st("trailer", 1, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
