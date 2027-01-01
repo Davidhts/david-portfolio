@@ -2,7 +2,7 @@
 Los originales no se modifican. Las imágenes salen sin metadatos (las fotos de iPhone guardan ubicación)."""
 import glob, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'web', 'public', 'media')
@@ -33,7 +33,13 @@ def image(item):
         im = Image.open(tmp).convert('RGB'); im.load(); os.remove(tmp)
     else:
         im = ImageOps.exif_transpose(Image.open(src)).convert('RGB')
+    if 'round' in v:  # foto de perfil dentro de su círculo, con el borde suavizado
+        q = v['round']; d = round(q['r'] * 2); z = 8
+        f = Image.open(os.path.join(ROOT, q['src'])).convert('RGB').crop(q['crop']).resize((d, d), Image.LANCZOS)
+        m = Image.new('L', (d * z, d * z)); ImageDraw.Draw(m).ellipse((0, 0, d * z - 1, d * z - 1), fill=255)
+        im.paste(f, (round(q['x'] - d / 2), round(q['y'] - d / 2)), m.resize((d, d), Image.LANCZOS))
     if 'crop' in v: im = im.crop(v['crop'])
+    if 'up' in v: im = im.resize((im.width * v['up'], im.height * v['up']), Image.LANCZOS).filter(ImageFilter.UnsharpMask(5, 60, 2))  # recorte muy pequeño que se verá ampliado
     im.thumbnail((v.get('max', 1800),) * 2, Image.LANCZOS)
     # blur: cajas [x0,y0,x1,y1] en píxeles de la versión web, solo sobre el dato sensible
     for x0, y0, x1, y1 in v.get('blur', []):

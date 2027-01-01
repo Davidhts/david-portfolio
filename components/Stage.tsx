@@ -233,13 +233,15 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       </header>
 
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
-        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-album={step.layout === "collage" || undefined}>
+        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "collage" || undefined}>
           {scene.cards.map((k, i) => (
-            <figure key={k.m} className={k.w / k.h < 0.62 ? "card phone" : "card"} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
+            <figure key={k.m} className={`card ${k.w / k.h < 0.62 ? "phone" : ""} ${k.lens ? "lit" : ""}`} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">
               {k.video
                 ? <video src={`${BASE}/media/${k.m}.mp4`} poster={`${BASE}/media/${k.m}.webp`} muted loop playsInline preload="none" style={{ objectPosition: k.pos }} />
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} decoding="async" style={{ objectPosition: k.pos }} />}
+              {k.dim && <i className="dim" />}
+              {k.lens && <i className="lens" style={{ backgroundImage: `url(${BASE}/media/${k.lens}.webp)` }} />}
               {k.sound && <Sound lang={lang} active={i === step.focus && view === "recorrido"} />}
               </div>
               {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{(k.say ?? scenes.find((s) => s.id === k.go)!.name)[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>

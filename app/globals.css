@@ -197,6 +197,16 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 .center[data-near] .cards[data-solo] .tilt::before, .cards[data-solo]:has(.sound[data-on]) .tilt::before { opacity: var(--dim, .48) !important; }
 .perfume { --dim: .62; }
 
+/* linterna y lupa: la captura se oscurece menos en los tres reels que salen de ella; las visitas se ven ampliadas en un óvalo */
+.dim { position: absolute; inset: 0; border-radius: var(--r); opacity: 0; transition: opacity .7s .5s; background: radial-gradient(38% 15% at 67% 30%, transparent 45%, rgb(4 5 8 / .36)), radial-gradient(22% 15% at 50% 57.5%, transparent 45%, rgb(4 5 8 / .36)); }
+.cards[data-foco] .dim { opacity: 1; }
+.card.lit img { box-shadow: 0 0 0 4px #fff, 0 0 0 6px color-mix(in srgb, var(--c) 55%, #fff), 0 0 70px 12px rgb(255 255 255 / .4), 0 34px 70px -14px rgb(0 0 0 / .6); }
+.lens { position: absolute; z-index: 3; left: -15%; bottom: -8%; width: 90%; aspect-ratio: 2.1; border-radius: 50%; background: #0b1014 center / cover; transform: scale(0); transform-origin: 30% 55%; transition: transform .25s; box-shadow: 0 0 0 calc(var(--cw) * .018) #fff, 0 0 0 calc(var(--cw) * .032) color-mix(in srgb, var(--c) 75%, #fff), 0 calc(var(--cw) * .06) calc(var(--cw) * .13) rgb(0 0 0 / .5), 0 0 calc(var(--cw) * .16) color-mix(in srgb, var(--c) 55%, transparent); }
+.lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(70% 55% at 42% 2%, rgb(255 255 255 / .38), transparent 70%); box-shadow: inset 0 0 calc(var(--cw) * .07) rgb(0 0 0 / .45); }
+.cards[data-foco] .lens { transform: scale(1); transition: transform .6s cubic-bezier(.3, 1.5, .5, 1) .75s; }
+.cards[data-foco] .card:nth-child(8) .lens { transition-delay: .95s; }
+.cards[data-foco] .card:nth-child(9) .lens { transition-delay: 1.15s; }
+
 /* sello de Kickstarter, bajo el texto */
 .badge { display: inline-flex; align-items: center; gap: .75em; margin-top: 22px; padding: .5em 1.15em .5em .55em; border-radius: 14px; background: rgb(255 255 255 / .07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .13); font-weight: 600; font-size: clamp(14px, 1.08vw, 19px); line-height: 1.2; white-space: nowrap; }
 .badge svg { width: 2.1em; height: 2.1em; padding: .5em; border-radius: 9px; background: #05ce78; fill: #fff; }

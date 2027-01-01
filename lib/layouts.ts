@@ -63,7 +63,7 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
       return { ...base, x: x0 + (rel[i] - rel[l]) * g, y: 0, scale: (h * f * k(i)) / s.h, rotationY: -o * 16, autoAlpha: Math.abs(o) > 2 ? 0 : 1, zIndex: 20 - Math.abs(o) };
     });
   }
-  if (layout === "collage" || layout === "tablero") {
+  if (layout === "collage" || layout === "tablero" || layout === "foco") {
     // grupos que se ven enteros a la vez; las cartas de otros pasos esperan fuera, a su lado
     const room = a.W / 2 - 44 - left, cx = left + room / 2, r = b.map((s) => s.w / s.h);
     const off = (i: number): Pose => ({ ...base, x: i < focus ? -a.W / 2 - b[i].w * 0.6 : a.W, y: 0, scale: 0.9, rotation: i < focus ? -6 : 6, autoAlpha: 0, zIndex: 5 });
@@ -74,6 +74,12 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
         const q = ALBUM[i - focus]; if (!q) return off(i);
         return { ...base, x: cx + q[0] * kx, y: q[1] * H, scale: (q[2] * k) / s.h, rotation: q[3], zIndex: q[4] };
       });
+    }
+    if (layout === "foco") {
+      // captura oscurecida, perfil delante a su izquierda, tablero detrás y tres reels que salen hacia delante. En altos: x desde el borde izquierdo, y, alto, giro, z y orden
+      const k = Math.min(a.H * 0.99, (room + 14) / 1.44), x0 = cx - k * 0.72;
+      const T = [[0.525, -0.03, 0.87, 1.5, 0, -10, 16], [0.2, 0.03, 0.85, -3, 12, 40, 22], [0.945, -0.25, 0.478, 0, -4, -60, 10], [0.685, 0.205, 0.46, -3, 6, 60, 26], [0.965, 0.095, 0.6, 1, 0, 80, 30], [1.255, 0.185, 0.48, 3, -8, 100, 31]];
+      return b.map((s, i) => { const q = T[i - focus]; return q ? { ...base, x: x0 + q[0] * k, y: q[1] * k, scale: (q[2] * k) / s.h, rotation: q[3], rotationY: q[4], z: q[5], zIndex: q[6] } : off(i); });
     }
     // el móvil delante a la izquierda, el tablero grande de fondo, el diagrama montado sobre él y cuatro publicaciones en fila por delante
     const last = Math.min(n - 1, focus + 6), posts = b.slice(focus + 3, last + 1), H = a.H * 0.96;

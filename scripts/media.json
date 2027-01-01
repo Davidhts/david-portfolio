@@ -189,7 +189,19 @@
    "src": "eve social media strategy/2abf6166-7d77-4ecb-b31a-a1f7a21a9fef.jpg"
   },
   "eve-02": {
-   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02 (1).jpeg"
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02 (1).jpeg",
+   "round": {
+    "src": "eve social media strategy/2abf6166-7d77-4ecb-b31a-a1f7a21a9fef.jpg",
+    "crop": [
+     60,
+     20,
+     1540,
+     1500
+    ],
+    "x": 143.0,
+    "y": 375.0,
+    "r": 105.2
+   }
   },
   "eve-03": {
    "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02.jpeg"
@@ -809,6 +821,63 @@
   "tj-billar": {
    "src": "AI avatars and AI videos/IMG_7720.HEIC",
    "max": 900
+  },
+  "eve-r-60": {
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02.jpeg",
+   "crop": [
+    318,
+    347,
+    628,
+    893
+   ]
+  },
+  "eve-r-390": {
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02.jpeg",
+   "crop": [
+    633,
+    347,
+    945,
+    893
+   ]
+  },
+  "eve-r-155": {
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02.jpeg",
+   "crop": [
+    318,
+    904,
+    628,
+    1454
+   ]
+  },
+  "eve-v-60": {
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02.jpeg",
+   "crop": [
+    317,
+    822,
+    477,
+    898
+   ],
+   "up": 4
+  },
+  "eve-v-390": {
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02.jpeg",
+   "crop": [
+    633,
+    822,
+    789,
+    896
+   ],
+   "up": 4
+  },
+  "eve-v-155": {
+   "src": "eve social media strategy/WhatsApp Image 2026-12-27 at 16.06.02.jpeg",
+   "crop": [
+    317,
+    1384,
+    467,
+    1455
+   ],
+   "up": 4
   }
  }
 }

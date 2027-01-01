@@ -2,10 +2,14 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "collage" | "tablero";
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "collage" | "tablero" | "foco";
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume" | "grafito";
-export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean };
+export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean;
+  /** captura oscurecida, con luz solo en los reels que salen de ella */
+  dim?: boolean;
+  /** recorte que se ve ampliado dentro de una lupa */
+  lens?: string };
 export type Step = { layout: Layout; focus: number; title: L; body: L; badge?: "kickstarter" };
 export type Scene = {
   id: string;
@@ -99,11 +103,14 @@ export const scenes: Scene[] = [
   },
   {
     id: "eve", kind: "proyecto", date: "2025-05", when: t("Mediados de 2025", "Mid 2025"), name: t("Marca de contenido con IA", "AI content brand"), brand: "Eve Keita", color: "#6d5be8", thumb: "i/eve-01",
-    cards: ["v/eve-1", "v/eve-2", "v/eve-3", "i/eve-03", "i/eve-02", "i/eve-04", "i/eve-01"].map((m) => c(m)),
+    cards: [
+      c("v/eve-1"), c("v/eve-2"), c("v/eve-3"),
+      c("i/eve-03", { dim: true }), c("i/eve-02"), c("i/eve-04"),
+      c("i/eve-r-60", { lens: "i/eve-v-60" }), c("i/eve-r-390", { lens: "i/eve-v-390" }), c("i/eve-r-155", { lens: "i/eve-v-155" }),
+    ],
     steps: [
       st("curvo", 1, t("Una marca de IA, *desde cero*", "An AI brand *from scratch*"), t("Estrategia, guiones, edición e imagen. Eve ponía la cámara y la voz.", "Strategy, scripts, editing and look. Eve brought the camera and the voice.")),
-      st("cascada", 3, t("Reels de *390.000 vistas*", "Reels with *390,000 views*"), t("Otros llegaron a 155.000 y 60.500 vistas.", "Others reached 155,000 and 60,500 views.")),
-      st("fila", 5, t("Todo *pensado antes*", "All *planned first*"), t("Cada pieza salía de una estrategia de contenido y de oferta.", "Every piece came out of a content and offer strategy.")),
+      st("foco", 3, t("Reels de *390.000 vistas*", "Reels with *390,000 views*"), t("Otros llegaron a 155.000 y 60.500 vistas.", "Others reached 155,000 and 60,500 views.")),
     ],
   },
   {
