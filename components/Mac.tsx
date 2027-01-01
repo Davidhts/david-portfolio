@@ -23,6 +23,7 @@ export function MacView({ screens, shot, screen, on, onFail }: { screens: string
     const start = () => import("@/lib/imac").then(({ createImac: make }) => {
       if (off) return;
       mac.current = make(c, screens.map((s) => `${BASE}/media/${s}.webp`), () => { if (!off) { c.dataset.ready = ""; show(); } });
+      c.addEventListener("webglcontextlost", () => { if (!off) onFail(); }); // el equipo se ha quedado sin memoria gráfica
       fit(); ro.observe(host);
     }).catch(() => { if (!off) onFail(); });
     const wait = window.setTimeout(start, now.current.on ? 0 : 1400); // en la escena vecina, cuando ya ha terminado su entrada

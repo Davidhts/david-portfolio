@@ -148,7 +148,7 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 .clinica { --panel: #e9eef6; --line: #c6cfdd; --soft: #5d6778; }
 
 /* iMac 3D: va por detrás del texto; por abajo se funde antes de llegar a la línea de tiempo */
-.mac { position: absolute; z-index: 20; left: 0; top: -84px; width: 100%; height: calc(100% + 96px); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; mask-image: linear-gradient(#000 calc(100% - 70px), transparent); }
+.mac { position: absolute; z-index: 20; left: 0; top: -84px; width: 100%; height: calc(100% + 96px); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; -webkit-mask-image: linear-gradient(#000 calc(100% - 70px), transparent); mask-image: linear-gradient(#000 calc(100% - 70px), transparent); }
 .mac[data-on][data-ready] { opacity: 1; visibility: visible; transition: opacity .3s; }
 .cards[data-mac] { visibility: hidden; }
 .cards[data-mac] * { visibility: hidden !important; }
