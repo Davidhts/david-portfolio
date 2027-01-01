@@ -270,14 +270,14 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 .cards[data-trio] .card:has(.sound) .tilt::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: var(--r); background: #09070a; opacity: 0; transition: opacity .45s; pointer-events: none; }
 .cards[data-trio]:has(.card[data-over]) .card:not([data-over]) .tilt::before, .cards[data-trio]:has(.sound[data-on]) .card:has(.sound:not([data-on])) .tilt::before { opacity: .58; }
 .cards[data-trio]:has(.sound[data-on]) .card[data-over]:has(.sound:not([data-on])) .tilt::before { opacity: .25; }
-.cards[data-trio] .card:not([data-over]) .sound:not([data-on]) button span, .cards:is([data-avatares], [data-flujo]) .card:nth-child(-n + 12) .sound:not([data-on]) button span { grid-template-columns: 0fr; opacity: 0; }
+.cards[data-trio] .card:not([data-over]) .sound:not([data-on]) button span, .cards:is([data-avatares], [data-flujo]) .card:nth-child(-n + 14):not(:nth-child(13)) .sound:not([data-on]) button span { grid-template-columns: 0fr; opacity: 0; }
 .cards[data-trio] .card { transition: translate .45s cubic-bezier(.2, .9, .3, 1); }
 .cards[data-trio] .card[data-over], .cards[data-trio] .card:has(.sound[data-on]) { translate: 0 -6px 46px; z-index: 30 !important; }
 
 /* cómo se crea un vídeo: nodos conectados. Un em son diez unidades del dibujo */
 .cards:has(~ .flow[data-on]) { pointer-events: none; } .cards:has(~ .flow[data-on]) .card { pointer-events: auto; }
 .cards[data-flujo] .lift { animation-play-state: paused; }
-.flow { position: absolute; width: 61.2em; height: 60em; pointer-events: none; visibility: hidden; opacity: .004; transition: opacity .25s, visibility 0s .25s; --texto: #d79bea; --imagen: #6fdcb6; }
+.flow { position: absolute; height: 60em; pointer-events: none; visibility: hidden; opacity: .004; transition: opacity .25s, visibility 0s .25s; --texto: #d79bea; --imagen: #6fdcb6; }
 .flow[data-warm] { visibility: visible; } /* casi invisible, pero ya dibujado: entra sin parón */
 .flow[data-on] { visibility: visible; opacity: 1; transition: opacity .2s; }
 .flow::before { content: ""; position: absolute; inset: -6em -40em -6em -5em; background: radial-gradient(circle, rgb(255 255 255 / .13) 1px, transparent 1.4px) 0 0 / 2.4em 2.4em; mask: radial-gradient(60% 62% at 50% 50%, #000 30%, transparent 100%); }
@@ -308,7 +308,7 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 .flow[data-on] .lines p { animation: linea .35s calc(var(--at) + .25s + var(--l) * .055s) both; }
 @keyframes linea { from { opacity: 0; transform: translateX(-.6em); } }
 .shot { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: .8em; background: #2c2c31; }
-.shot img { width: 100%; height: 100%; object-fit: cover; }
+.shot :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
 .tube { background: repeating-conic-gradient(#35353b 0 25%, #29292e 0 50%) 0 0 / 2.6em 2.6em; }
 .tube img { object-fit: contain; padding: .9em; }
 .shot em, .made { position: absolute; font-style: normal; font-weight: 600; line-height: 1; white-space: nowrap; color: #fff; background: rgb(12 10 14 / .66); border-radius: 99px; }
@@ -317,9 +317,26 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 .made i { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 99px; background: var(--c); font-style: normal; font-size: .84em; } .made em { font-style: normal; opacity: .68; }
 .flow[data-on] .made { animation: nodo .5s 3.55s cubic-bezier(.25, 1.3, .5, 1) forwards; }
 /* la imagen se genera: se descubre de arriba abajo con una línea de luz */
-.flow[data-on] .shot img { animation: genera .75s calc(var(--at) + .3s) cubic-bezier(.4, 0, .2, 1) both; }
+.flow[data-on] .shot :is(img, video) { animation: genera .75s calc(var(--at) + .3s) cubic-bezier(.4, 0, .2, 1) both; }
 .flow[data-on] .shot:not(.tube)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 72%, rgb(255 255 255 / .55) 99%, #fff); animation: barre .75s calc(var(--at) + .3s) cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes genera { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 @keyframes barre { from { transform: translateY(-100%); } 96% { opacity: 1; } to { transform: none; opacity: 0; } }
+.g-vidas .lines p, .g-idea .lines p { font-size: 1.24em; line-height: 1.46; }
+.g-idea .lines { mask: linear-gradient(#000 78%, transparent); }
+
+/* los diez avatares: se elige uno y se ve en grande con su prompt */
+.face { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; } .flow[data-on] .face { pointer-events: auto; animation: nodo .5s var(--at) cubic-bezier(.25, 1.3, .5, 1) both; }
+.face span { display: block; height: 100%; border-radius: 1.2em; overflow: hidden; outline: .25em solid transparent; outline-offset: .2em; opacity: .5; transition: opacity .3s, outline-color .3s, scale .35s cubic-bezier(.2, .9, .3, 1); }
+.face img { width: 100%; height: 100%; object-fit: cover; }
+.face[aria-pressed=true] span { opacity: 1; outline-color: var(--c); scale: 1.02; } .face:hover span { opacity: 1; }
+.face:focus-visible { outline: 2px solid #fff; outline-offset: .6em; border-radius: 1.2em; }
+.ten .node { cursor: default; } .flow[data-on].ten .lines p { font-size: 1.5em; line-height: 1.5; animation: linea .45s both; } .ten .lines { padding: 1.1em 1.3em; }
+.ten .shot :is(img, video) { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; } .flow[data-on].ten .shot :is(img, video) { animation: none; } .ten .shot [data-in] { opacity: 1; }
+.flow[data-on].ten .shot::after { display: none; }
+
+/* el Lamborghini: el vídeo final delante y sus escenas alrededor, casi a oscuras */
+.cards[data-rodaje] .card:nth-child(n + 15) .tilt::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: var(--r); background: #08070a; opacity: .74; transition: opacity .5s; pointer-events: none; }
+.cards[data-rodaje] .card:nth-child(n + 15)[data-over] .tilt::before { opacity: .3; }
+.cards[data-rodaje]:has(.sound[data-on]) .card:nth-child(n + 15):not([data-over]) .tilt::before { opacity: .84; }
 @media (prefers-reduced-motion: reduce) { .flow * { animation-duration: .01s !important; animation-delay: 0s !important; } .flow .pulse { display: none; } }
 [data-ligera] .flow .pulse { animation: none !important; }

@@ -1,0 +1,20 @@
+// Comprueba los slides 4 a 7 de «Vídeos y avatares con IA»: muchas vidas, de una foto a alguien nuevo, diez avatares y el Lamborghini. Uso: node tests/esquemas.mjs [carpeta para capturas]
+import { chromium } from "playwright";
+const U = process.env.URL ?? "http://localhost:3200", out = process.argv[2], b = await chromium.launch({ channel: "chrome" }), p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("response", (r) => { if (r.status() >= 400) errs.push(r.status() + " " + r.url()); }); let bad = 0; const ok = (n, v, x = "") => { if (!v) bad++; console.log(v ? "bien " : "FALLO", n, x); };
+const flow = (q) => p.evaluate((q) => { const f = document.querySelector(q); return { on: "on" in f.dataset, rotas: [...f.querySelectorAll("img")].filter((i) => i.complete && !i.naturalWidth).length, vids: [...f.querySelectorAll("video")].filter((v) => !v.paused && v.currentTime > 0).length, cartas: [...document.querySelectorAll(".card")].filter((c) => +c.style.opacity > 0.1).length, fuera: [...f.querySelectorAll(".node, .face")].filter((n) => { const r = n.getBoundingClientRect(); return r.right > innerWidth - 10 || r.bottom > innerHeight - 110 || r.top < 70; }).length }; }, q);
+await p.goto(U + "/es/ia-video/?paso=4"); await p.waitForTimeout(6000);
+let s = await flow(".g-vidas"); ok("muchas vidas: seis versiones en movimiento y sin cartas sueltas", s.on && !s.rotas && s.vids === 6 && !s.cartas && !s.fuera, JSON.stringify(s));
+await p.keyboard.press("ArrowDown"); await p.waitForTimeout(4200); s = await flow(".g-idea"); ok("de una foto: esquema completo y el último habla", s.on && !s.rotas && s.vids === 1 && !s.cartas && !s.fuera, JSON.stringify(s));
+await p.keyboard.press("ArrowDown"); await p.waitForTimeout(3600); s = await flow(".ten"); ok("diez avatares: el primero habla", s.on && !s.rotas && s.vids === 1 && !s.fuera && (await p.locator(".face").count()) === 10, JSON.stringify(s));
+const txt = () => p.locator(".ten .lines").innerText(), t0 = await txt(); await p.waitForTimeout(2200); ok("pasa solo al siguiente", (await txt()) !== t0);
+await p.locator(".face").nth(7).hover(); await p.waitForTimeout(900); ok("al pasar el ratón por uno sale su prompt", (await txt()).includes("puffer jacket") && (await p.locator(".face[aria-pressed=true]").count()) === 1); if (out) await p.screenshot({ path: `${out}/mU1.png` });
+await p.waitForTimeout(4200); ok("y se queda en el elegido", (await txt()).includes("puffer jacket"));
+await p.mouse.move(200, 500); await p.keyboard.press("ArrowDown"); await p.waitForTimeout(4500);
+const cs = () => p.evaluate(() => [...document.querySelectorAll(".card")].filter((c) => +c.style.opacity > 0.5).map((c) => { const v = c.querySelector("video"), d = getComputedStyle(c.querySelector(".tilt"), "::before"); return { m: v.currentSrc.split("/").pop(), mudo: v.muted, pausa: v.paused, t: +v.currentTime.toFixed(1), sombra: d.content === "none" ? 0 : +d.opacity, audio: v.webkitAudioDecodedByteCount }; }));
+let c = await cs(); ok("Lamborghini: el final claro en el centro y ocho escenas oscuras en marcha", c.length === 9 && c[0].m === "sterrato.mp4" && !c[0].sombra && c.slice(1).every((q) => q.sombra > 0.7 && !q.pausa && q.mudo), JSON.stringify(c.map((q) => [q.m, q.sombra, q.pausa])));
+const k = await p.locator(".cards[data-rodaje] .card:nth-child(14) .sound svg").boundingBox(); await p.mouse.click(k.x + k.width / 2, k.y + k.height / 2); await p.waitForTimeout(1200); c = await cs();
+ok("suena desde el principio", !c[0].mudo && c[0].t < 2.2 && c[0].audio > 0 && c.slice(1).every((q) => q.mudo), JSON.stringify(c[0])); if (out) await p.screenshot({ path: `${out}/mU2.png` });
+await p.keyboard.press("ArrowDown"); await p.waitForTimeout(2500); ok("al salir se pasa a Yobody", p.url().includes("yobody"));
+await p.keyboard.press("ArrowUp"); await p.waitForTimeout(3500); c = await cs(); ok("al volver, el Lamborghini otra vez, en silencio", c.length === 9 && c[0].mudo && !c[0].pausa);
+console.log("fallos", bad, "errores", errs); await b.close();

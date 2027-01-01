@@ -37,6 +37,15 @@ export function flow(a: Area, r: number) {
   return { k, x: a.W / 2 - 40 - w - 612 * k, y: -300 * k, w, h, cx: a.W / 2 - 40 - w / 2 };
 }
 
+/** Un esquema que ocupa todo el hueco, a la derecha del texto. */
+export function board(a: Area, w: number) {
+  const left = -a.W / 2 + a.W * TEXT + 10, room = a.W / 2 - 36 - left, k = Math.min(room / w, (a.H * 0.97) / 600);
+  return { k, x: left + (room - w * k) / 2, y: -300 * k, h: 0 };
+}
+
+/** El vídeo final en el centro y sus ocho escenas alrededor. Columna (en anchos de escena desde el borde del vídeo), fila, altura y giro. */
+const SET = [[0.34, -0.5, 1.02, -2], [0.34, 0.5, 1, 1.5], [1.26, -0.43, 0.92, -4], [1.26, 0.55, 0.9, 3]];
+
 /** Avatares flotando: dos filas al tresbolillo. x en anchos de carta, y en altos, alto, giro, profundidad y orden. */
 const CLOUD = [[-2.1, -0.53, 0.94, -4, -30, 12], [-1.04, -0.47, 1.04, 2, 30, 16], [0, -0.56, 0.96, -1.5, 0, 14], [1.05, -0.48, 1.05, 3, 35, 17], [2.12, -0.54, 0.95, 4, -20, 12],
   [-1.6, 0.5, 1.02, 3, 25, 18], [-0.53, 0.55, 0.95, -2.5, 0, 15], [0.54, 0.5, 1.04, 2, 40, 19], [1.62, 0.55, 0.97, -3, 5, 14]];
@@ -55,13 +64,23 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area, spo
       return { ...base, x: o * step, y: y + o * o * h * 0.017, scale: h / s.h, rotation: o * 4, zIndex: 20 - Math.abs(o) };
     });
   }
-  if (layout === "avatares" || layout === "trio" || layout === "flujo") {
+  if (layout === "avatares" || layout === "trio" || layout === "flujo" || layout === "vidas" || layout === "idea" || layout === "diez" || layout === "rodaje") {
     const room = a.W / 2 - 36 - left, cx = left + room / 2, off = (i: number, d: number): Pose => ({ ...base, x: d < 0 ? left - b[i].w * 0.2 : a.W * 0.72, y: 0, scale: 0.7, rotation: d * 5, autoAlpha: 0, zIndex: 5 });
     const h = Math.min(a.H * 0.47, room / (r0(b[0]) * 5.35)), w = h * r0(b[0]), wide = Math.min(1.3, room / (w * 5.35)); // en pantallas anchas y bajas se separan
     const cloud = (i: number, j = i): Pose => { const q = CLOUD[j]; return { ...base, x: cx + q[0] * w * wide, y: q[1] * h, z: q[4], scale: (h * q[2]) / b[i].h, rotation: q[3], zIndex: q[5] }; };
     // tres vídeos de pie: el del medio delante, los otros a los lados mirando hacia él
     const r = r0(b[9]), H = Math.min(a.H * 0.93, room / (r * 2.74)), T = (i: number, o: number): Pose => ({ ...base, x: cx + o * H * r * 0.92, y: o ? a.H * 0.012 : 0, z: o ? 0 : 40, rotation: o * 1.5, rotationY: -o * 13, scale: (H * (o ? 0.9 : 0.97)) / b[i].h, zIndex: o ? 18 : 20 });
     const f = flow(a, r0(b[12]));
+    if (layout === "vidas" || layout === "idea" || layout === "diez") return b.map((_, i) => off(i, i < 13 ? -1 : 1)); // aquí manda el esquema, las cartas esperan fuera
+    if (layout === "rodaje") {
+      const mr = r0(b[13]), mh = Math.min(a.H * 0.95, (room * 0.42) / mr), mw = mh * mr, side = (room - mw) / 2, sh = Math.min(a.H * 0.49, (side * 0.62) / mr), sw = sh * mr, gap = Math.min(1.25, side / (sw * 1.76));
+      return b.map((_, i) => {
+        if (i < 13) return off(i, -1);
+        if (i === 13) return { ...base, x: cx, y: 0, z: 60, scale: mh / b[i].h, zIndex: 30 };
+        const o = i - 14, d = o % 2 ? 1 : -1, q = SET[o >> 1]; // pares a la izquierda, impares a la derecha
+        return { ...base, x: cx + d * (mw / 2 + q[0] * sw * gap), y: q[1] * sh * 1.03 + (d > 0 ? sh * 0.03 : 0), z: q[0] > 1 ? -40 : 0, scale: (sh * q[2]) / b[i].h, rotation: -d * q[3], rotationY: -d * 14, zIndex: q[0] > 1 ? 12 : 16 };
+      });
+    }
     return b.map((_, i) => {
       if (layout === "avatares") return i < 9 ? cloud(i) : i in TWIN ? { ...cloud(i, TWIN[i]), autoAlpha: 0 } : off(i, 1);
       if (layout === "trio") {

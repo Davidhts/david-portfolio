@@ -3,7 +3,7 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "mapa" | "tablero" | "foco" | "avatares" | "trio" | "flujo";
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "mapa" | "tablero" | "foco" | "avatares" | "trio" | "flujo" | "vidas" | "idea" | "diez" | "rodaje";
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume" | "grafito" | "clinica" | "lila";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean;
@@ -159,15 +159,17 @@ export const scenes: Scene[] = [
   },
   {
     id: "ia-video", kind: "proyecto", date: "2025-11", when: t("Noviembre de 2025", "November 2025"), name: t("Vídeos y avatares con IA", "AI videos & avatars"), color: "#d42a63", dark: true, thumb: "v/sterrato",
-    // primero los nueve avatares en bucle (fila de arriba y fila de abajo, mezclados); después los tres anuncios y el vídeo de yoga, con sonido; al final el curso y el Lamborghini
+    // primero los nueve avatares en bucle (fila de arriba y fila de abajo, mezclados); después los tres anuncios y el vídeo de yoga, con sonido; al final el Lamborghini: el vídeo terminado y sus ocho escenas
     cards: [...["rubia", "senor", "yoga", "gorra", "trenzas", "azul", "verde", "monte", "morado"].map((m) => c(`v/av-${m}`)),
-      ...["v/ad-s-3", "v/ad-s-1", "v/ad-s-2", "v/yoga"].map((m) => c(m, { sound: true })), ...["i/ai-08", "i/ai-01", "i/ai-07", "i/ai-04", "i/ai-05", "v/sterrato"].map((m) => c(m))],
+      ...["v/ad-s-3", "v/ad-s-1", "v/ad-s-2", "v/yoga"].map((m) => c(m, { sound: true })), c("v/sterrato", { sound: true }), ...[4, 6, 1, 8, 3, 2, 7, 5].map((n) => c(`v/la-${n}`))],
     steps: [
       st("avatares", 0, t("Avatares *con IA*", "AI *avatars*"), t("Caras, voces y lugares creados con IA, sin grabar nada.", "Faces, voices and places made with AI, with nothing filmed.")),
       st("trio", 9, t("Anuncios que *hablan solos*", "Ads that *speak for themselves*"), t("Tres anuncios completos protagonizados por avatares.", "Three full ads starring avatars.")),
       st("flujo", 12, t("De una descripción *a un vídeo*", "From a description *to a video*"), t("Así se crea un avatar: se describe, se le da un producto y un guion, y empieza a hablar.", "How an avatar is made: describe it, hand it a product and a script, and it starts talking.")),
-      st("cuadricula", 13, t("Y luego, *un curso*", "And then, *a course*"), t("AI Avatars System enseña el método completo, con diez avatares listos.", "AI Avatars System teaches the full method, with ten ready-made avatars.")),
-      st("fila", 18, t("Nada de esto *se grabó*", "None of this *was filmed*"), t("Un anuncio de un Lamborghini Sterrato hecho entero con IA.", "A Lamborghini Sterrato ad made entirely with AI.")),
+      st("vidas", 12, t("Un avatar, *muchas vidas*", "One avatar, *many lives*"), t("La misma cara en otro lugar, con otra ropa y otra luz.", "The same face in another place, with other clothes and other light.")),
+      st("idea", 12, t("De una foto *a alguien nuevo*", "From a photo *to someone new*"), t("Una imagen de referencia se convierte en un prompt, y el prompt en avatares nuevos.", "A reference image becomes a prompt, and the prompt becomes new avatars.")),
+      st("diez", 12, t("Diez avatares *listos para usar*", "Ten avatars *ready to use*"), t("Cada uno con su prompt. Forman parte de mi curso, AI Avatars System.", "Each one with its prompt. They are part of my course, AI Avatars System.")),
+      st("rodaje", 13, t("Nada de esto *se grabó*", "None of this *was filmed*"), t("Ocho escenas creadas con IA y montadas en un solo vídeo de un Lamborghini Sterrato.", "Eight AI-made scenes cut into a single Lamborghini Sterrato video.")),
     ],
   },
   {

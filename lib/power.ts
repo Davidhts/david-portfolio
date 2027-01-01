@@ -30,10 +30,10 @@ export function startWatch() {
   const tick = () => {
     const now = performance.now(), d = now - last; last = now;
     if (now > from && now < until && d < 500 && !document.hidden) { span += d; count++; if (d > 26) late++; }
-    // cada tramo: unos 700 ms de movimiento. Cuenta cuántos fotogramas llegan tarde, no un tirón suelto
+    // cada tramo: unos 700 ms de movimiento. Si va a menos de 11 por segundo, no hace falta un segundo tramo. Cuenta cuántos fotogramas llegan tarde, no un tirón suelto
     if (span > 700) {
       const bad = late / count > 0.45, mean = span / count; span = count = late = 0;
-      if (!bad) slow = Math.max(0, slow - 0.5); else if (++slow >= 2) { slow = 0; lower(level === 0 && mean < 55 ? 1 : 2); }
+      if (!bad) slow = Math.max(0, slow - 0.5); else if ((slow += mean > 90 ? 2 : 1) >= 2) { slow = 0; lower(level === 0 && mean < 55 ? 1 : 2); }
     }
   };
   gsap.ticker.add(tick);

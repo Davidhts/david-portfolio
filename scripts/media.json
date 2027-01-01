@@ -8,9 +8,10 @@
   },
   "sterrato": {
    "src": "AI avatars and AI videos/lamborgini sterrato full AI video.mp4",
-   "t": 32,
+   "t": 32.2,
    "w": 720,
-   "crf": 29
+   "crf": 29,
+   "audio": true
   },
   "eve-1": {
    "src": "eve social media strategy/14_3.mp4"
@@ -288,36 +289,118 @@
    "w": 720,
    "crf": 25,
    "audio": true
+  },
+  "va-coche": {
+   "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
+   "ss": 19.0,
+   "t": 2.7,
+   "w": 340,
+   "crf": 27,
+   "rot": "crop=942:1254:72:372,",
+   "boom": true
+  },
+  "va-puerto": {
+   "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
+   "ss": 22.3,
+   "t": 2.1,
+   "w": 340,
+   "crf": 27,
+   "rot": "crop=864:1152:108:240,",
+   "boom": true
+  },
+  "va-rodaje": {
+   "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
+   "ss": 15.2,
+   "t": 1.6,
+   "w": 340,
+   "crf": 27,
+   "rot": "crop=870:1158:186:252,",
+   "boom": true
+  },
+  "va-calle": {
+   "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
+   "ss": 40.9,
+   "t": 1.9,
+   "w": 340,
+   "crf": 27,
+   "rot": "crop=918:1224:84:288,",
+   "boom": true
+  },
+  "va-espejo": {
+   "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
+   "ss": 43.1,
+   "t": 2.0,
+   "w": 340,
+   "crf": 27,
+   "rot": "crop=966:1287:60:312,",
+   "boom": true
+  },
+  "la-1": {
+   "src": "AI avatars and AI videos/video 1.mp4",
+   "ss": 0,
+   "t": 5,
+   "w": 320,
+   "crf": 29,
+   "loop": 0.5
+  },
+  "la-2": {
+   "src": "AI avatars and AI videos/video 2.mp4",
+   "ss": 0,
+   "t": 5,
+   "w": 320,
+   "crf": 29,
+   "loop": 0.5
+  },
+  "la-3": {
+   "src": "AI avatars and AI videos/video 3.mp4",
+   "ss": 0,
+   "t": 5,
+   "w": 320,
+   "crf": 29,
+   "loop": 0.5
+  },
+  "la-4": {
+   "src": "AI avatars and AI videos/video 4.mp4",
+   "ss": 0,
+   "t": 5,
+   "w": 320,
+   "crf": 29,
+   "loop": 0.5
+  },
+  "la-5": {
+   "src": "AI avatars and AI videos/video 5.mp4",
+   "ss": 0,
+   "t": 5,
+   "w": 320,
+   "crf": 29,
+   "loop": 0.5
+  },
+  "la-6": {
+   "src": "AI avatars and AI videos/lamborgini sterrato full AI video.mp4",
+   "ss": 7.1,
+   "t": 4.3,
+   "w": 320,
+   "crf": 29,
+   "loop": 0.5
+  },
+  "la-7": {
+   "src": "AI avatars and AI videos/lamborgini sterrato full AI video.mp4",
+   "ss": 11.6,
+   "t": 2.0,
+   "w": 320,
+   "crf": 29,
+   "loop": 0.5
+  },
+  "la-8": {
+   "src": "AI avatars and AI videos/lamborgini sterrato full AI video.mp4",
+   "ss": 27.3,
+   "t": 4.7,
+   "w": 320,
+   "crf": 29,
+   "loop": 0.5
   }
  },
  "image": {
-  "ai-01": {
-   "src": "AI avatars and AI videos/AI Avatars System Sales Page.png"
-  },
-  "ai-02": {
-   "src": "AI avatars and AI videos/IMG_7720.HEIC"
-  },
-  "ai-03": {
-   "src": "AI avatars and AI videos/bonus course 1.png"
-  },
-  "ai-04": {
-   "src": "AI avatars and AI videos/bonus course 10 avatars.png"
-  },
-  "ai-05": {
-   "src": "AI avatars and AI videos/bonus course avatar clone.png"
-  },
-  "ai-06": {
-   "src": "AI avatars and AI videos/bonus course image.png"
-  },
-  "ai-07": {
-   "src": "AI avatars and AI videos/bonus ocurse avatar consistency.png"
-  },
-  "ai-08": {
-   "src": "AI avatars and AI videos/course image.png"
-  },
-  "ai-09": {
-   "src": "AI avatars and AI videos/sales page image.png"
-  },
   "ai-10": {
    "src": "AI avatars and AI videos/system overview simplified.png"
   },

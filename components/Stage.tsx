@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { scenes, ui, type Lang } from "@/content/scenes";
+import { scenes, ui, type Lang, type Layout } from "@/content/scenes";
 import { baseSize, deck, poses, TEXT, type Area } from "@/lib/layouts";
 import { createStepper } from "@/lib/gestures";
 import { createHover } from "@/lib/hover";
@@ -12,6 +12,7 @@ import { guessPower, onPower, power, startWatch, watchPower } from "@/lib/power"
 import { Backdrop } from "./Backdrop";
 import { MacView } from "./Mac";
 import { Flow } from "./Flow";
+import { Ten } from "./Ten";
 import { MapView } from "./Mapa";
 import { Sound } from "./Sound";
 import { Timeline } from "./Timeline";
@@ -19,6 +20,7 @@ import { Words } from "./Words";
 
 type At = { scene: number; step: number };
 type View = "recorrido" | "capacidades" | "sobre";
+const GRAPH: Partial<Record<Layout, true>> = { vidas: true, idea: true, diez: true }; // pasos que son un esquema, sin cartas
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const urlOf = (lang: Lang, a: At) => `${BASE}/${lang}/${a.scene ? scenes[a.scene].id + "/" : ""}${a.step ? `?paso=${a.step + 1}` : ""}`;
@@ -149,9 +151,9 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       later.current.forEach((q) => q.kill()); later.current = []; // si hay muchos, arrancan de uno en uno para no dar un tirón
       const near = p.map((q, i) => ({ q, i, w: baseSize(scene.cards[i], a).w * q.scale })).filter(({ q, w }) => q.autoAlpha && q.x - w / 2 < a.W / 2 - 30 && q.x + w / 2 > -a.W / 2 + 30).map(({ i }) => i);
       const vids = near.filter((i) => scene.cards[i].video), one = vids.includes(step.focus) ? step.focus : vids[0];
-      cards().forEach((el, i) => { const v = el.querySelector("video"); if (!v) return; if (power() === 2 && step.layout === "avatares" ? near.includes(i) && i % 3 === 0 : power() && step.layout !== "avatares" ? i === one || (!v.muted && near.includes(i)) : near.includes(i)) { const k = near.indexOf(i), run = () => { v.play().catch(() => {}); }; if (k > 2 && v.paused) later.current.push(gsap.delayedCall(k * 0.11, run)); else run(); } else v.pause(); });
+      cards().forEach((el, i) => { const v = el.querySelector("video"); if (!v) return; if (power() === 2 && step.layout === "avatares" ? near.includes(i) && i % 4 === 0 : power() && step.layout !== "avatares" ? i === one || (!v.muted && near.includes(i)) : near.includes(i)) { const k = near.indexOf(i), run = () => { v.play().catch(() => {}); }; if (k > (step.layout === "rodaje" ? 0 : 2) && v.paused) later.current.push(gsap.delayedCall(k * (step.layout === "rodaje" ? 0.22 : 0.11), run)); else run(); } else v.pause(); });
       // los tres anuncios grandes se abren mientras se ven los avatares: al pasar de slide ya están listos
-      if (step.layout === "avatares" && power() < 2) later.current.push(gsap.delayedCall(2.6, () => watchPower(2.2))); // nueve vídeos a la vez: si el equipo no puede, se quedan tres
+      if (step.layout === "avatares" && power() < 2) later.current.push(gsap.delayedCall(1, () => watchPower(5))); // nueve vídeos a la vez: si el equipo no puede, se quedan tres
       if (step.layout === "avatares") [1, 2, 3].forEach((n) => later.current.push(gsap.delayedCall(1.2 + n * 0.35, () => { const el = cards()[8 + n], v = el?.querySelector("video"); if (el) put(el, { ...p[8 + n], autoAlpha: 0.005, zIndex: 4 }); if (v && v.preload === "none") { v.preload = "metadata"; v.load(); } })));
     };
     later.current.forEach((q) => q.kill()); wait.current?.kill(); wait.current = gsap.delayedCall(still ? 0 : intro ? 2 : L.arrived ? 0.75 : step.layout === "trio" ? 0.85 : 0.5 + fly * 0.9, () => playRef.current());
@@ -168,7 +170,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   // las imágenes siguen al ratón; durante una transición se quedan quietas
   useEffect(() => {
     if (calm()) return;
-    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", album: scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "mapa", off: live.current.busy || scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "flujo" }));
+    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", album: scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "mapa", off: live.current.busy || scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "flujo" || !!GRAPH[scenes[live.current.at.scene].steps[live.current.at.step]?.layout] }));
   }, []);
 
   // al cambiar el tamaño de la ventana, recolocar sin animar
@@ -250,6 +252,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const mapStep = mapAt < 0 ? null : step.stop !== undefined ? step : scenes[mapAt].steps.find((q) => q.stop !== undefined)!;
 
   const flowAt = scenes.findIndex((s) => s.steps.some((q) => q.layout === "flujo"));
+  const near = (l: Layout) => at.scene === flowAt && Math.abs(scenes[flowAt].steps.findIndex((q) => q.layout === l) - at.step) <= 1; // el esquema se prepara un paso antes
 
   // el marco gris solo está en el inicio: al salir, la web da un salto y ocupa toda la pantalla; al volver, se recoge
   const framed = hero && view === "recorrido", was = useRef(framed);
@@ -280,7 +283,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
 
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
         {mapStep && Math.abs(at.scene - mapAt) <= 1 && <MapView stop={mapStep.stop!} pin={mapStep.pin!} turn={mapStep.turn ?? 0} on={mapOn} lang={lang} />}
-        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "mapa" || undefined} data-avatares={step.layout === "avatares" || undefined} data-trio={step.layout === "trio" || undefined} data-flujo={step.layout === "flujo" || undefined} data-mac={(scene.mac && !flat) || undefined}>
+        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "mapa" || undefined} data-avatares={step.layout === "avatares" || undefined} data-trio={step.layout === "trio" || undefined} data-flujo={step.layout === "flujo" || undefined} data-rodaje={step.layout === "rodaje" || undefined} data-mac={(scene.mac && !flat) || undefined}>
           {scene.cards.map((k, i) => (
             <figure key={k.m} className={`card ${k.w / k.h < 0.62 ? "phone" : ""}`} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">
@@ -295,7 +298,12 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
             </figure>
           ))}
         </div>
-        {flowAt >= 0 && Math.abs(at.scene - flowAt) <= 1 && <Flow on={step.layout === "flujo" && view === "recorrido"} here={at.scene === flowAt} lang={lang} ratio={9 / 16} />}
+        {flowAt >= 0 && Math.abs(at.scene - flowAt) <= 1 && <>
+          <Flow id="flujo" on={step.layout === "flujo" && view === "recorrido"} here={near("flujo")} lang={lang} ratio={9 / 16} />
+          <Flow id="vidas" on={step.layout === "vidas" && view === "recorrido"} here={near("vidas")} lang={lang} ratio={1} />
+          <Flow id="idea" on={step.layout === "idea" && view === "recorrido"} here={near("idea")} lang={lang} ratio={1} />
+          <Ten on={step.layout === "diez" && view === "recorrido"} here={near("diez")} lang={lang} />
+        </>}
         {macStep?.shot && Math.abs(at.scene - macAt) <= 1 && <MacView screens={scenes[macAt].mac!} shot={macStep.shot} screen={macStep.screen ?? 0} on={macOn} onFail={() => setFlat(true)} />}
         <div ref={textEl} className="text" style={{ "--t0": pace[0], "--gap": pace[1], "--t1": pace[2] } as React.CSSProperties} aria-live="polite" key={`${scene.id}-${at.step}`}>
           {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.brand && <>{scene.brand}<em /></>}{scene.when[lang]}</span></p>}
