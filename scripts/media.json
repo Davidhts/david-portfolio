@@ -177,6 +177,117 @@
    "w": 360,
    "crf": 28,
    "audio": true
+  },
+  "av-azul": {
+   "src": "AI avatars and AI videos/Ad Creative 1 FINISHED.mp4",
+   "ss": 0,
+   "t": 5,
+   "w": 400,
+   "crf": 27,
+   "loop": 0.5,
+   "poster": 0.5
+  },
+  "av-monte": {
+   "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
+   "ss": 0,
+   "t": 5.2,
+   "w": 400,
+   "crf": 27,
+   "loop": 0.5,
+   "poster": 0.5
+  },
+  "av-rubia": {
+   "src": "AI avatars and AI videos/Ad Creative 3.mp4",
+   "ss": 0,
+   "t": 8,
+   "w": 400,
+   "crf": 27,
+   "loop": 0.5,
+   "poster": 0.5
+  },
+  "av-trenzas": {
+   "src": "AI avatars and AI videos/black girl.mp4",
+   "ss": 0,
+   "t": 8,
+   "w": 400,
+   "crf": 27,
+   "loop": 0.5,
+   "poster": 0.5
+  },
+  "av-senor": {
+   "src": "AI avatars and AI videos/black man speaking.mp4",
+   "ss": 0,
+   "t": 8,
+   "w": 400,
+   "crf": 27,
+   "loop": 0.5,
+   "poster": 0.5
+  },
+  "av-morado": {
+   "src": "AI avatars and AI videos/girl purple .mp4",
+   "ss": 0,
+   "t": 8,
+   "w": 400,
+   "crf": 27,
+   "loop": 0.5,
+   "poster": 0.5
+  },
+  "av-verde": {
+   "src": "AI avatars and AI videos/white guy green.mp4",
+   "ss": 0,
+   "t": 5,
+   "w": 400,
+   "crf": 27,
+   "loop": 0.5,
+   "poster": 0.5,
+   "rot": "crop=934:1660,"
+  },
+  "av-gorra": {
+   "src": "AI avatars and AI videos/white guy with cup.mp4",
+   "ss": 0,
+   "t": 5,
+   "w": 400,
+   "crf": 27,
+   "loop": 0.5,
+   "poster": 0.5,
+   "rot": "crop=934:1660,"
+  },
+  "av-yoga": {
+   "src": "AI avatars and AI videos/yoga girl hook.mp4",
+   "ss": 0,
+   "t": 8,
+   "w": 400,
+   "crf": 27,
+   "loop": 0.5,
+   "poster": 0.5
+  },
+  "ad-s-1": {
+   "src": "AI avatars and AI videos/Ad Creative 1 FINISHED.mp4",
+   "t": 48.2,
+   "w": 648,
+   "crf": 28,
+   "audio": true
+  },
+  "ad-s-2": {
+   "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
+   "t": 54.4,
+   "w": 648,
+   "crf": 28,
+   "audio": true
+  },
+  "ad-s-3": {
+   "src": "AI avatars and AI videos/Ad Creative 3.mp4",
+   "t": 30.3,
+   "w": 648,
+   "crf": 28,
+   "audio": true
+  },
+  "yoga": {
+   "src": "AI avatars and AI videos/yoga girl hook.mp4",
+   "t": 8,
+   "w": 720,
+   "crf": 25,
+   "audio": true
   }
  },
  "image": {

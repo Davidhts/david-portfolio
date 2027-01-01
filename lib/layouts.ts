@@ -22,11 +22,25 @@ export function baseSize(card: Card, a: Area): Box {
   return { w: h * r, h };
 }
 
+const r0 = (s: Box) => s.w / s.h;
+
 /** El mazo recogido: abajo en el centro, las cartas casi alineadas. */
 export function deck(i: number, b: Box, a: Area): Pose {
   return { x: (i % 3) * 5 - 5, y: a.H * 0.72, scale: (a.H * 0.42) / b.h, rotation: ((i * 37) % 13) - 6, rotationY: 0, z: 0, autoAlpha: 1, zIndex: 20 - i };
 }
 
+
+/** Paso de los nodos: el vídeo terminado a la derecha y, entre el texto y él, el sitio del esquema. */
+export function flow(a: Area, r: number) {
+  const left = -a.W / 2 + a.W * TEXT, room = a.W / 2 - 40 - left, h = Math.min(a.H * 0.86, (room * 0.345) / r), w = h * r;
+  const k = Math.min((room - w) / 612, (a.H * 0.97) / 600); // el esquema mide 612 x 600
+  return { k, x: a.W / 2 - 40 - w - 612 * k, y: -300 * k, w, h, cx: a.W / 2 - 40 - w / 2 };
+}
+
+/** Avatares flotando: dos filas al tresbolillo. x en anchos de carta, y en altos, alto, giro, profundidad y orden. */
+const CLOUD = [[-2.1, -0.53, 0.94, -4, -30, 12], [-1.04, -0.47, 1.04, 2, 30, 16], [0, -0.56, 0.96, -1.5, 0, 14], [1.05, -0.48, 1.05, 3, 35, 17], [2.12, -0.54, 0.95, 4, -20, 12],
+  [-1.6, 0.5, 1.02, 3, 25, 18], [-0.53, 0.55, 0.95, -2.5, 0, 15], [0.54, 0.5, 1.04, 2, 40, 19], [1.62, 0.55, 0.97, -3, 5, 14]];
+const TWIN: Record<number, number> = { 9: 0, 10: 5, 11: 7, 12: 2 }; // cada vídeo con sonido sale de su avatar
 
 export function poses(layout: Layout, cards: Card[], focus: number, a: Area, spots: Spot[] = []): Pose[] {
   const b = cards.map((k) => baseSize(k, a));
@@ -39,6 +53,26 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area, spo
     return b.map((s, i) => {
       const o = i - m;
       return { ...base, x: o * step, y: y + o * o * h * 0.017, scale: h / s.h, rotation: o * 4, zIndex: 20 - Math.abs(o) };
+    });
+  }
+  if (layout === "avatares" || layout === "trio" || layout === "flujo") {
+    const room = a.W / 2 - 36 - left, cx = left + room / 2, off = (i: number, d: number): Pose => ({ ...base, x: d < 0 ? left - b[i].w * 0.2 : a.W * 0.72, y: 0, scale: 0.7, rotation: d * 5, autoAlpha: 0, zIndex: 5 });
+    const h = Math.min(a.H * 0.47, room / (r0(b[0]) * 5.35)), w = h * r0(b[0]), wide = Math.min(1.3, room / (w * 5.35)); // en pantallas anchas y bajas se separan
+    const cloud = (i: number, j = i): Pose => { const q = CLOUD[j]; return { ...base, x: cx + q[0] * w * wide, y: q[1] * h, z: q[4], scale: (h * q[2]) / b[i].h, rotation: q[3], zIndex: q[5] }; };
+    // tres vídeos de pie: el del medio delante, los otros a los lados mirando hacia él
+    const r = r0(b[9]), H = Math.min(a.H * 0.93, room / (r * 2.74)), T = (i: number, o: number): Pose => ({ ...base, x: cx + o * H * r * 0.92, y: o ? a.H * 0.012 : 0, z: o ? 0 : 40, rotation: o * 1.5, rotationY: -o * 13, scale: (H * (o ? 0.9 : 0.97)) / b[i].h, zIndex: o ? 18 : 20 });
+    const f = flow(a, r0(b[12]));
+    return b.map((_, i) => {
+      if (layout === "avatares") return i < 9 ? cloud(i) : i in TWIN ? { ...cloud(i, TWIN[i]), autoAlpha: 0 } : off(i, 1);
+      if (layout === "trio") {
+        if (i >= 9 && i < 12) return T(i, i - 10);
+        const k = i < 9 ? Object.keys(TWIN).find((t) => TWIN[+t] === i && +t < 12) : undefined;
+        if (k) return { ...T(i, +k - 10), autoAlpha: 0, zIndex: 8 };
+        if (i < 9) { const q = cloud(i); return { ...q, x: cx + (q.x - cx) * 1.12, y: q.y * 1.25, scale: q.scale * 0.72, autoAlpha: 0, zIndex: 6 }; }
+        return off(i, 1);
+      }
+      if (i >= 9 && i < 12) { const q = T(i, i - 10); return { ...q, scale: q.scale * 0.8, autoAlpha: 0, zIndex: 6 }; } // se apagan en su sitio, sin cruzarse con los nodos
+      return i === 12 ? { ...base, x: f.cx, y: 0, scale: f.h / b[i].h, zIndex: 20 } : off(i, i < 12 ? -1 : 1);
     });
   }
   if (layout === "curvo") {
@@ -138,7 +172,7 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area, spo
   }
   // fila: la enfocada entera y la siguiente asoma por el borde derecho, como en el wireframe
   const gap = 24;
-  let x = left;
+  let x = left + (focus === n - 1 ? (a.W / 2 - 40 - left - b[focus].w) / 2 : 0); // si es la última, no hay siguiente que asome: va centrada
   const xs: number[] = [];
   for (let i = focus; i < n; i++) { xs[i] = x + b[i].w / 2; x += b[i].w + gap; }
   return b.map((s, i) =>

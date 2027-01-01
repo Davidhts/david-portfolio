@@ -11,6 +11,7 @@ import { BASE } from "@/lib/base";
 import { guessPower, onPower, power, startWatch, watchPower } from "@/lib/power";
 import { Backdrop } from "./Backdrop";
 import { MacView } from "./Mac";
+import { Flow } from "./Flow";
 import { MapView } from "./Mapa";
 import { Sound } from "./Sound";
 import { Timeline } from "./Timeline";
@@ -39,6 +40,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const lock = useRef<gsap.core.Tween | null>(null);
   const playRef = useRef<() => void>(() => {});
   const wait = useRef<gsap.core.Tween | null>(null);
+  const later = useRef<gsap.core.Tween[]>([]);
   const last = useRef<number | undefined>(undefined); // última parada del mapa
 
   const scene = scenes[at.scene], step = scene.steps[at.step];
@@ -144,11 +146,15 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
     });
     // un vídeo solo se reproduce si su carta se ve, y arranca cuando las cartas ya han llegado
     playRef.current = () => {
+      later.current.forEach((q) => q.kill()); later.current = []; // si hay muchos, arrancan de uno en uno para no dar un tirón
       const near = p.map((q, i) => ({ q, i, w: baseSize(scene.cards[i], a).w * q.scale })).filter(({ q, w }) => q.autoAlpha && q.x - w / 2 < a.W / 2 - 30 && q.x + w / 2 > -a.W / 2 + 30).map(({ i }) => i);
       const vids = near.filter((i) => scene.cards[i].video), one = vids.includes(step.focus) ? step.focus : vids[0];
-      cards().forEach((el, i) => { const v = el.querySelector("video"); if (!v) return; if (power() ? i === one || (!v.muted && near.includes(i)) : near.includes(i)) v.play().catch(() => {}); else v.pause(); });
+      cards().forEach((el, i) => { const v = el.querySelector("video"); if (!v) return; if (power() === 2 && step.layout === "avatares" ? near.includes(i) && i % 3 === 0 : power() && step.layout !== "avatares" ? i === one || (!v.muted && near.includes(i)) : near.includes(i)) { const k = near.indexOf(i), run = () => { v.play().catch(() => {}); }; if (k > 2 && v.paused) later.current.push(gsap.delayedCall(k * 0.11, run)); else run(); } else v.pause(); });
+      // los tres anuncios grandes se abren mientras se ven los avatares: al pasar de slide ya están listos
+      if (step.layout === "avatares" && power() < 2) later.current.push(gsap.delayedCall(2.6, () => watchPower(2.2))); // nueve vídeos a la vez: si el equipo no puede, se quedan tres
+      if (step.layout === "avatares") [1, 2, 3].forEach((n) => later.current.push(gsap.delayedCall(1.2 + n * 0.35, () => { const el = cards()[8 + n], v = el?.querySelector("video"); if (el) put(el, { ...p[8 + n], autoAlpha: 0.005, zIndex: 4 }); if (v && v.preload === "none") { v.preload = "metadata"; v.load(); } })));
     };
-    wait.current?.kill(); wait.current = gsap.delayedCall(still ? 0 : intro ? 2 : L.arrived ? 0.75 : 0.5 + fly * 0.9, () => playRef.current());
+    later.current.forEach((q) => q.kill()); wait.current?.kill(); wait.current = gsap.delayedCall(still ? 0 : intro ? 2 : L.arrived ? 0.75 : step.layout === "trio" ? 0.85 : 0.5 + fly * 0.9, () => playRef.current());
     if (!still) {
       gsap.fromTo(cardsEl.current!.querySelectorAll("[data-tag=fija]"), { scale: 0 }, { scale: 1, duration: 0.45, delay: intro ? 2.1 : 0.7, stagger: 0.1, ease: "back.out(2.4)" });
     }
@@ -162,7 +168,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   // las imágenes siguen al ratón; durante una transición se quedan quietas
   useEffect(() => {
     if (calm()) return;
-    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", album: scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "mapa", off: live.current.busy }));
+    return createHover(area.current!, () => ({ list: cards(), fan: scenes[live.current.at.scene].kind === "inicio", album: scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "mapa", off: live.current.busy || scenes[live.current.at.scene].steps[live.current.at.step]?.layout === "flujo" }));
   }, []);
 
   // al cambiar el tamaño de la ventana, recolocar sin animar
@@ -243,6 +249,8 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const mapAt = scenes.findIndex((s) => s.steps.some((q) => q.stop !== undefined)), mapOn = step.stop !== undefined && view === "recorrido";
   const mapStep = mapAt < 0 ? null : step.stop !== undefined ? step : scenes[mapAt].steps.find((q) => q.stop !== undefined)!;
 
+  const flowAt = scenes.findIndex((s) => s.steps.some((q) => q.layout === "flujo"));
+
   // el marco gris solo está en el inicio: al salir, la web da un salto y ocupa toda la pantalla; al volver, se recoge
   const framed = hero && view === "recorrido", was = useRef(framed);
   useIso(() => {
@@ -272,7 +280,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
 
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
         {mapStep && Math.abs(at.scene - mapAt) <= 1 && <MapView stop={mapStep.stop!} pin={mapStep.pin!} turn={mapStep.turn ?? 0} on={mapOn} lang={lang} />}
-        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "mapa" || undefined} data-mac={(scene.mac && !flat) || undefined}>
+        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "mapa" || undefined} data-avatares={step.layout === "avatares" || undefined} data-trio={step.layout === "trio" || undefined} data-flujo={step.layout === "flujo" || undefined} data-mac={(scene.mac && !flat) || undefined}>
           {scene.cards.map((k, i) => (
             <figure key={k.m} className={`card ${k.w / k.h < 0.62 ? "phone" : ""}`} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">
@@ -281,12 +289,13 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} decoding="async" style={{ objectPosition: k.pos }} />}
               {k.pops && <i className="dim" style={{ top: `${Math.min(...k.pops.map((q) => q.box[1]))}%` }} />}
               {k.pops?.map((q) => <i key={q.m} className="pop" style={{ left: `${q.box[0]}%`, top: `${q.box[1]}%`, width: `${q.box[2]}%`, height: `${q.box[3]}%`, backgroundImage: `url(${BASE}/media/${q.m}.webp)` }}><i className="lens" style={{ backgroundImage: `url(${BASE}/media/${q.lens}.webp)` }} /></i>)}
-              {k.sound && <Sound lang={lang} active={(i === step.focus || (step.layout === "foco" && i > step.focus)) && view === "recorrido"} />}
+              {k.sound && <Sound lang={lang} active={(i === step.focus || (step.layout === "foco" && i > step.focus) || (step.layout === "trio" && i > step.focus && i < step.focus + 3)) && view === "recorrido"} />}
               </div>
               {k.go && <figcaption data-tag={k.tag ? "fija" : "ratón"} style={{ "--t": scenes.find((s) => s.id === k.go)!.color } as React.CSSProperties}><span>{(k.say ?? scenes.find((s) => s.id === k.go)!.name)[lang]}<svg viewBox="0 0 48 21" aria-hidden><path d="M0 0C13 0 16 6 19.5 14.5 21.6 19.8 26.4 19.8 28.5 14.5 32 6 35 0 48 0Z" /></svg></span></figcaption>}</div>
             </figure>
           ))}
         </div>
+        {flowAt >= 0 && Math.abs(at.scene - flowAt) <= 1 && <Flow on={step.layout === "flujo" && view === "recorrido"} here={at.scene === flowAt} lang={lang} ratio={9 / 16} />}
         {macStep?.shot && Math.abs(at.scene - macAt) <= 1 && <MacView screens={scenes[macAt].mac!} shot={macStep.shot} screen={macStep.screen ?? 0} on={macOn} onFail={() => setFlat(true)} />}
         <div ref={textEl} className="text" style={{ "--t0": pace[0], "--gap": pace[1], "--t1": pace[2] } as React.CSSProperties} aria-live="polite" key={`${scene.id}-${at.step}`}>
           {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.brand && <>{scene.brand}<em /></>}{scene.when[lang]}</span></p>}

@@ -18,6 +18,8 @@ def video(item):
     tr = subprocess.run([FF.replace('ffmpeg.exe', 'ffprobe.exe'), '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_transfer', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout
     sdr = 'zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,' if ('b67' in tr or '2084' in tr) else ''
     vf = sdr + v.get("rot", "") + f"scale={w}:-2,fps=30,format=yuv420p"
+    if 'loop' in v:  # bucle sin salto: el final se funde con el principio
+        f, T = v['loop'], v['t']; vf += f",settb=1/30,split[a][b];[a]trim={f}:{T},setpts=PTS-STARTPTS[x];[b]trim=0:{f},setpts=PTS-STARTPTS[y];[x][y]xfade=duration={f}:offset={T - 2 * f - .04:.2f}"
     r = subprocess.run([FF, '-y', '-v', 'error', *cut, '-i', src, *(['-map', '0:a:0', '-c:a', 'aac', '-b:a', '112k'] if v.get('audio') else ['-an']), '-map', '0:v:0', '-vf', vf, '-c:v', 'libx264', '-preset', 'medium',
                         '-crf', str(v.get('crf', 26)), '-movflags', '+faststart', '-map_metadata', '-1', out + '.mp4'], capture_output=True, text=True)
     p = subprocess.run([FF, '-y', '-v', 'error', '-ss', str(v.get('poster', 0.5)), '-i', out + '.mp4', '-frames:v', '1', out + '.webp'], capture_output=True, text=True)
