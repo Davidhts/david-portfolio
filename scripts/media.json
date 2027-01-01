@@ -63,7 +63,9 @@
   },
   "tj-hardknocks": {
    "src": "tj beggining - social media strategy/tj video with school of hard knocks edited by me david.mp4",
-   "t": 23
+   "t": 23,
+   "audio": true,
+   "crf": 27
   },
   "yo-screen-prep": {
    "src": "yobody/large screen preparation video.MOV",
@@ -101,6 +103,24 @@
    "t": 14,
    "w": 540,
    "crf": 29
+  },
+  "tj-reel-2": {
+   "src": "tj beggining - social media strategy/reel 2.mp4",
+   "t": 14,
+   "w": 540,
+   "crf": 28
+  },
+  "tj-reel-3": {
+   "src": "tj beggining - social media strategy/reel 3.mp4",
+   "t": 14,
+   "w": 540,
+   "crf": 28
+  },
+  "tj-reel-4": {
+   "src": "tj beggining - social media strategy/reel 4.mp4",
+   "t": 14,
+   "w": 540,
+   "crf": 28
   }
  },
  "image": {
@@ -585,12 +605,6 @@
   "supp-03": {
    "src": "supplements sales/hormone focus sales page mobile.JPG"
   },
-  "tj-01": {
-   "src": "tj beggining - social media strategy/2fc0669f-763d-4e94-a312-8543b9f285a4.jpg"
-  },
-  "tj-02": {
-   "src": "tj beggining - social media strategy/545c102a-1336-41c8-bdca-ebc62f9be60e.jpg"
-  },
   "tj-03": {
    "src": "tj beggining - social media strategy/60b198d8-55e3-4f1c-97a0-e3339c1fe7a3.jpg"
   },
@@ -598,7 +612,7 @@
    "src": "tj beggining - social media strategy/Capture5.JPG"
   },
   "tj-05": {
-   "src": "tj beggining - social media strategy/WhatsApp Image 2026-12-27 at 15.48.54.jpeg"
+   "src": "tj beggining - social media strategy/tj instagram.jpeg"
   },
   "tj-06": {
    "src": "tj beggining - social media strategy/e4c7984e-cd28-4668-a5ab-0c434837d637.jpg"
@@ -697,6 +711,30 @@
   },
   "yo-17": {
    "src": "yobody/yobody website scroll.JPG"
+  },
+  "tj-texto-1": {
+   "src": "tj beggining - social media strategy/reel with text 1.png",
+   "max": 1400
+  },
+  "tj-texto-2": {
+   "src": "tj beggining - social media strategy/reel with text 2.png",
+   "max": 1400
+  },
+  "tj-texto-3": {
+   "src": "tj beggining - social media strategy/reel with text 3.png",
+   "max": 1400
+  },
+  "tj-foto-1": {
+   "src": "tj beggining - social media strategy/foto con TJ 1.jpeg"
+  },
+  "tj-foto-la": {
+   "src": "tj beggining - social media strategy/foto con tj en los angeles.jpeg",
+   "crop": [
+    100,
+    420,
+    1000,
+    1240
+   ]
   }
  }
 }

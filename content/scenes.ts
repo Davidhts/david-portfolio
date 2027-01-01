@@ -2,7 +2,7 @@ import sizes from "./sizes.json";
 
 export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
-export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja";
+export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "muro" | "fotos" | "tablero";
 /** ambiente propio de un proyecto: colores y fondo */
 export type Tone = "codigo" | "perfume";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean };
@@ -83,12 +83,17 @@ export const scenes: Scene[] = [
   },
   {
     id: "tj", kind: "proyecto", date: "2025-02", when: t("Febrero de 2025", "February 2025"), name: t("Estrategia de marca personal", "Personal brand strategy"), brand: "TJ Millionaire Mentor", known: true, color: "#9a6a00", thumb: "i/tj-03",
-    cards: ["v/tj-hardknocks", "i/tj-03", "i/tj-01", "i/tj-02", "i/tj-05", "i/tj-04", "i/tj-06"].map((m) => c(m)),
+    cards: [
+      c("v/tj-reel-2"), c("v/tj-hardknocks", { sound: true }), c("v/tj-reel-3"), c("v/tj-reel-4"),
+      c("i/tj-texto-2"), c("i/tj-03"), c("i/tj-texto-1"), c("i/tj-texto-3"),
+      c("i/tj-foto-1"), c("i/tj-foto-la"),
+      c("i/tj-05"), c("i/tj-04"), c("i/tj-06"),
+    ],
     steps: [
-      st("fila", 0, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
-      st("cascada", 1, t("De los vídeos a *la marca*", "From videos to *the brand*"), t("Pasé a llevar su marca personal y toda la estrategia de contenido.", "I went on to run his personal brand and the whole content strategy.")),
-      st("fila", 5, t("Un plan *para todo*", "A plan *for everything*"), t("Formatos, mensajes, ofertas y embudos en un solo tablero.", "Formats, messages, offers and funnels on a single board.")),
-      st("fila", 6, t("Del comentario *a la venta*", "From comment *to sale*"), t("Un embudo por mensajes directos que responde y clasifica a cada persona.", "A direct-message funnel that answers and sorts every person.")),
+      st("trailer", 1, t("Empecé *editando*", "I started by *editing*"), t("El primer encargo de TJ fue un vídeo. Este salió con School of Hard Knocks.", "TJ's first job for me was a video. This one ran with School of Hard Knocks.")),
+      st("muro", 4, t("De los vídeos a *la marca*", "From videos to *the brand*"), t("Pasé a llevar su marca personal y toda la estrategia de contenido.", "I went on to run his personal brand and the whole content strategy.")),
+      st("fotos", 8, t("También *en persona*", "In person, *too*"), t("Con TJ, junto al mar y en Los Ángeles.", "With TJ, by the sea and in Los Angeles.")),
+      st("tablero", 10, t("Un plan *para todo*", "A plan *for everything*"), t("Su Instagram, el tablero con toda la estrategia y el embudo que responde a cada mensaje.", "His Instagram, the board with the whole strategy and the funnel that answers every message.")),
     ],
   },
   {

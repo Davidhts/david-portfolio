@@ -54,6 +54,36 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
       return { ...base, x: x0 + (rel[i] - rel[l]) * g, y: 0, scale: (h * f * k(i)) / s.h, rotationY: -o * 16, autoAlpha: Math.abs(o) > 2 ? 0 : 1, zIndex: 20 - Math.abs(o) };
     });
   }
+  if (layout === "muro" || layout === "fotos" || layout === "tablero") {
+    // grupos que se ven enteros a la vez; las cartas de otros pasos esperan fuera, a su lado
+    const room = a.W / 2 - 44 - left, cx = left + room / 2, r = b.map((s) => s.w / s.h);
+    const off = (i: number): Pose => ({ ...base, x: i < focus ? -a.W / 2 - b[i].w * 0.6 : a.W, y: 0, scale: 0.9, rotation: i < focus ? -6 : 6, autoAlpha: 0, zIndex: 5 });
+    if (layout === "muro") {
+      // cuatro publicaciones en zigzag, apenas solapadas para que se lean los textos
+      const h = Math.min(a.H * 0.76, (room * 1.05) / [0, 1, 2, 3].reduce((t, o) => t + r[focus + o] * (r[focus + o] > 0.7 ? 0.9 : 1), 0));
+      const ws = [0, 1, 2, 3].map((o) => h * r[focus + o] * (r[focus + o] > 0.7 ? 0.9 : 1)), lap = h * 0.035, sum = ws.reduce((t, w) => t + w, 0) - lap * 3;
+      return b.map((s, i) => {
+        const o = i - focus; if (o < 0 || o > 3) return off(i);
+        const x = cx - sum / 2 + ws.slice(0, o).reduce((t, w) => t + w - lap, 0) + ws[o] / 2;
+        return { ...base, x, y: (o % 2 ? 1 : -1) * Math.min(a.H * 0.075, (a.H * 0.94 - h) / 2), scale: ws[o] / s.w, rotation: [-3.5, 2.5, -2, 3.5][o], rotationY: [12, 5, -5, -12][o], zIndex: 20 - Math.abs(o - 1) };
+      });
+    }
+    if (layout === "fotos") {
+      const h = Math.min(a.H * 0.88, room / (r[focus] + 0.8 * r[focus + 1])), w = h * r[focus], h2 = h * 0.8, w2 = h2 * r[focus + 1], x0 = cx - (w + w2 - w * 0.06) / 2;
+      return b.map((s, i) => {
+        const o = i - focus; if (o < 0 || o > 1) return off(i);
+        return o ? { ...base, x: x0 + w * 0.94 + w2 / 2, y: a.H * 0.035, scale: h2 / s.h, rotation: 2.5, rotationY: -9, zIndex: 19 } : { ...base, x: x0 + w / 2, y: 0, z: 30, scale: h / s.h, rotation: -3, rotationY: 9, zIndex: 20 };
+      });
+    }
+    // el tablero grande arriba, el diagrama debajo y el móvil delante, a la izquierda
+    const wb = Math.min(room * 0.86, a.H * 0.62 * r[focus + 1]), hb = wb / r[focus + 1], wd = wb * 0.84, hd = wd / r[focus + 2], hp = a.H * 0.86, wp = hp * r[focus], all = Math.min(room, wb + wp * 0.55), x0 = cx - all / 2;
+    const top = -(hb + hd + 16) / 2, right = x0 + all;
+    return b.map((s, i) => {
+      const o = i - focus; if (o < 0 || o > 2) return off(i);
+      if (o === 0) return { ...base, x: x0 + wp / 2, y: a.H * 0.01, z: 60, scale: hp / s.h, rotation: -3, rotationY: 12, zIndex: 20 };
+      return o === 1 ? { ...base, x: right - wb / 2, y: top + hb / 2, scale: wb / s.w, rotationY: -6, zIndex: 18 } : { ...base, x: right - wd / 2, y: top + hb + 16 + hd / 2, z: 20, scale: wd / s.w, rotationY: -6, zIndex: 19 };
+    });
+  }
   if (layout === "pareja") {
     // dos móviles de pie que se miran: el primero delante y más alto, el segundo algo por detrás y más bajo
     const room = a.W / 2 - 40 - left, r = b[focus].w / b[focus].h, h = Math.min(a.H * 0.9, room / (r * 2.6)), w = h * r, cx = left + room / 2;

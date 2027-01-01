@@ -193,7 +193,8 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 
 /* vídeo principal: con el ratón cerca, o mientras suena, los de alrededor se oscurecen para no distraer */
 .cards[data-solo] .card:not(:has(.sound)) .tilt::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: var(--r); background: #0e0805; opacity: 0; transition: opacity .45s; }
-.center[data-near] .cards[data-solo] .tilt::before, .cards[data-solo]:has(.sound[data-on]) .tilt::before { opacity: .78 !important; }
+.center[data-near] .cards[data-solo] .tilt::before, .cards[data-solo]:has(.sound[data-on]) .tilt::before { opacity: var(--dim, .48) !important; }
+.perfume { --dim: .62; }
 
 /* sello de Kickstarter, bajo el texto */
 .badge { display: inline-flex; align-items: center; gap: .75em; margin-top: 22px; padding: .5em 1.15em .5em .55em; border-radius: 14px; background: rgb(255 255 255 / .07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .13); font-weight: 600; font-size: clamp(14px, 1.08vw, 19px); line-height: 1.2; white-space: nowrap; }
