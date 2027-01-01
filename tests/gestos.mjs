@@ -7,7 +7,7 @@ const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
 const errs = []; p.on("pageerror", (e) => errs.push(e.message));
 await p.goto((process.env.URL ?? "http://localhost:3200") + "/es/"); await p.waitForTimeout(5000);
 const desde = async (ruta) => { await p.goto((process.env.URL ?? "http://localhost:3200") + "/es/" + ruta); await p.waitForTimeout(4500); };
-const total = 45;
+const total = 44;
 const pos = () => p.evaluate(() => { const q = new URLSearchParams(location.search).get("paso") ?? "1"; return location.pathname.split("/")[2] + ":" + q; });
 const seen = [];
 const wheel = (list, gap) => p.evaluate(async ([l, g]) => { for (const d of l) { dispatchEvent(new WheelEvent("wheel", { deltaY: d, cancelable: true })); await new Promise((r) => setTimeout(r, g)); } }, [list, gap]);
@@ -23,14 +23,14 @@ const check = async (name, fn, n, dir = 1) => {
   console.log(name, n, "gestos");
 };
 const map = await p.evaluate(() => [...document.querySelectorAll("[data-mark]")].map((a) => a.getAttribute("href").split("/")[2]));
-const steps = { "": 1, pcconfig: 2, fragance: 2, nilo: 5, tj: 8, eve: 2, "premier-care": 7, "jj-smith": 5, "ia-video": 3, yobody: 5, "game-tape": 4, espana: 1 };
+const steps = { "": 1, pcconfig: 2, fragance: 2, nilo: 5, tj: 8, eve: 2, "premier-care": 7, "jj-smith": 5, "ia-video": 3, yobody: 5, "game-tape": 4 };
 const ids = ["", ...map];
 async function order() { const [id, s] = (await pos()).split(":"); let n = 0; for (const i of ids) { if (i === id) return n + +s - 1; n += steps[i]; } return -1; }
 if (toca("tactil")) await check("panel táctil", (d) => wheel(swipe(d), 16), 20);
 if (toca("tactil-atras")) { await desde("ia-video/"); await check("panel táctil atrás", (d) => wheel(swipe(d), 16), 20, -1); }
 if (toca("rueda")) { await desde(""); await check("rueda, un clic", (d) => wheel([100 * d], 10), 20); }
 if (toca("rueda3")) { await desde("premier-care/"); await check("rueda, tres clics seguidos", (d) => wheel([100 * d, 100 * d, 100 * d], 40), 20); }
-if (toca("teclas-atras")) { await desde("espana/"); await check("teclado atrás", (d) => p.keyboard.press("ArrowUp"), total - 1, -1); }
+if (toca("teclas-atras")) { await desde("game-tape/?paso=4"); await check("teclado atrás", (d) => p.keyboard.press("ArrowUp"), total - 1, -1); }
 if (toca("teclas")) {
   await desde(""); await check("teclado", (d) => p.keyboard.press("ArrowDown"), total - 1);
   const end = await order(); await p.keyboard.press("ArrowDown"); await p.waitForTimeout(900);

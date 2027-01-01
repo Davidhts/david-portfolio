@@ -188,11 +188,6 @@ export const scenes: Scene[] = [
       st("cascada", 5, t("Y los *cursos*", "And the *courses*"), t("Diapositivas, guiones y producción para enseñar a vender en TikTok Shop.", "Slides, scripts and production to teach selling on TikTok Shop.")),
     ],
   },
-  {
-    id: "espana", kind: "vida", date: "2026-12", when: t("Diciembre de 2026", "December 2026"), name: t("España", "Spain"), color: "#1d4ed8", thumb: "i/nilo-06",
-    cards: [c("i/nilo-06"), c("i/yo-16"), c("i/pre-09")],
-    steps: [st("cascada", 0, t("De vuelta. *¿Qué hacemos ahora?*", "Back home. *What's next?*"), t("Ocho años, diez proyectos y muchas ganas del siguiente.", "Eight years, ten projects, and ready for the next one."))],
-  },
 ];
 
 export const ui = {
