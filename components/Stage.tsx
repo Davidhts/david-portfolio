@@ -240,7 +240,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
               {k.video
                 ? <video src={`${BASE}/media/${k.m}.mp4`} poster={`${BASE}/media/${k.m}.webp`} muted loop playsInline preload="none" style={{ objectPosition: k.pos }} />
                 : <img src={`${BASE}/media/${k.m}.webp`} alt="" draggable={false} decoding="async" style={{ objectPosition: k.pos }} />}
-              {k.pops && <i className="dim" />}
+              {k.pops && <i className="dim" style={{ top: `${Math.min(...k.pops.map((q) => q.box[1]))}%` }} />}
               {k.pops?.map((q) => <i key={q.m} className="pop" style={{ left: `${q.box[0]}%`, top: `${q.box[1]}%`, width: `${q.box[2]}%`, height: `${q.box[3]}%`, backgroundImage: `url(${BASE}/media/${q.m}.webp)` }}><i className="lens" style={{ backgroundImage: `url(${BASE}/media/${q.lens}.webp)` }} /></i>)}
               {k.sound && <Sound lang={lang} active={(i === step.focus || (step.layout === "foco" && i > step.focus)) && view === "recorrido"} />}
               </div>

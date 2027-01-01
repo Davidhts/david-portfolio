@@ -76,10 +76,10 @@ export function poses(layout: Layout, cards: Card[], focus: number, a: Area): Po
       });
     }
     if (layout === "foco") {
-      // captura de los reels, perfil a la izquierda, tablero al fondo y cuatro vídeos en fila abajo. En altos: x desde el borde izquierdo, y, alto, giro, giro 3D, z y orden
+      // perfil con sus reels en grande a la izquierda, tablero al fondo y cuatro vídeos en fila. En altos: x desde el borde izquierdo, y, alto, giro, giro 3D, z y orden
       const k = Math.min(a.H * 0.99, (room + 14) / 1.44), x0 = cx - k * 0.72;
-      const T = [[0.665, -0.205, 0.555, 1.5, 0, 30, 20], [0.2, 0.02, 0.86, -3, 12, 40, 22], [0.87, -0.215, 0.56, 0, -4, -60, 10],
-        [0.545, 0.285, 0.395, -2, 5, 50, 24], [0.797, 0.295, 0.395, 1.5, 2, 50, 25], [1.049, 0.285, 0.395, -1.5, -2, 50, 26], [1.301, 0.295, 0.395, 2, -5, 50, 27]];
+      const T = [[0.245, -0.012, 0.905, -2, 8, 90, 30], [0.925, -0.205, 0.565, 1, -4, -60, 10],
+        [0.645, 0.245, 0.478, -2, 4, 0, 24], [0.873, 0.258, 0.478, 1.5, 2, 6, 25], [1.1, 0.245, 0.478, -1.5, -2, 12, 26], [1.326, 0.258, 0.478, 2, -4, 18, 27]];
       return b.map((s, i) => { const q = T[i - focus]; return q ? { ...base, x: x0 + q[0] * k, y: q[1] * k, scale: (q[2] * k) / s.h, rotation: q[3], rotationY: q[4], z: q[5], zIndex: q[6] } : off(i); });
     }
     // el móvil delante a la izquierda, el tablero grande de fondo, el diagrama montado sobre él y cuatro publicaciones en fila por delante

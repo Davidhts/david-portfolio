@@ -39,6 +39,9 @@ def image(item):
         m = Image.new('L', (d * z, d * z)); ImageDraw.Draw(m).ellipse((0, 0, d * z - 1, d * z - 1), fill=255)
         im.paste(f, (round(q['x'] - d / 2), round(q['y'] - d / 2)), m.resize((d, d), Image.LANCZOS))
     if 'crop' in v: im = im.crop(v['crop'])
+    if 'below' in v:  # otra captura del mismo ancho, pegada justo debajo
+        q = v['below']; z = Image.open(os.path.join(ROOT, q['src'])).convert('RGB').crop(q['crop'])
+        s = Image.new('RGB', (im.width, im.height + z.height)); s.paste(im, (0, 0)); s.paste(z, (0, im.height)); im = s
     if 'up' in v: im = im.resize((im.width * v['up'], im.height * v['up']), Image.LANCZOS).filter(ImageFilter.UnsharpMask(5, 60, 2))  # recorte muy pequeño que se verá ampliado
     im.thumbnail((v.get('max', 1800),) * 2, Image.LANCZOS)
     # blur: cajas [x0,y0,x1,y1] en píxeles de la versión web, solo sobre el dato sensible

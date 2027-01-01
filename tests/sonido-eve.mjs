@@ -10,7 +10,7 @@ for (let i = 0; i < 4; i++) {
   if (out && i === 1) await p.screenshot({ path: `${out}/e1.png` });
   const q = await p.locator(".sound svg").nth(i).boundingBox(); await p.mouse.click(q.x + q.width / 2, q.y + q.height / 2); await p.waitForTimeout(1100); s = await st();
   ok(`vídeo ${i + 1}: suena él solo y desde el principio`, s.every((v, k) => v.mudo === (k !== i)) && s[i].t < 2 && !s[i].pausa && s[i].audio > 0 && s.every((v) => !v.pausa), JSON.stringify(s.map((v) => [v.mudo, v.t, v.dur])));
-  if (out && i === 1) await p.screenshot({ path: `${out}/e2.png` });
+  if (out && (i === 1 || i === 3)) await p.screenshot({ path: `${out}/e${i + 1}.png` });
 }
 const q = await p.locator(".sound svg").nth(3).boundingBox(); await p.mouse.click(q.x + q.width / 2, q.y + q.height / 2); await p.waitForTimeout(700); ok("se silencia", (await st()).every((v) => v.mudo));
 await p.mouse.click(q.x + q.width / 2, q.y + q.height / 2); await p.waitForTimeout(500); await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press("ArrowUp"); await p.waitForTimeout(1300); ok("al cambiar de slide, silencio", (await st()).every((v) => v.mudo), p.url());
