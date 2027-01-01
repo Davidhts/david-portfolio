@@ -281,6 +281,7 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 
 /* cómo se crea un vídeo: nodos conectados. Un em son diez unidades del dibujo */
 .cards:has(~ .flow[data-on]) { pointer-events: none; } .cards:has(~ .flow[data-on]) .card { pointer-events: auto; }
+.cards[data-flujo] ~ .text { width: calc(28.4% - 44px); } /* los nodos empiezan más cerca del texto */
 .cards[data-flujo] .lift { animation-play-state: paused; }
 .flow { position: absolute; width: 68em; height: 60em; pointer-events: none; visibility: hidden; opacity: .004; transition: opacity .25s, visibility 0s .25s; --texto: #d79bea; --imagen: #6fdcb6; }
 .flow[data-warm] { visibility: visible; } /* casi invisible, pero ya dibujado: entra sin parón */

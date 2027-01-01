@@ -8,12 +8,12 @@ const t = (es: string, en: string): L => ({ es, en });
 /** Los nodos del flujo de verdad (Figma Weave, «AI Avatars System»), con sus textos originales. Medidas sobre un lienzo de 680 x 600. */
 type Node = { id: string; x: number; y: number; w: number; h: number; n: number; name: L; text?: string[]; img?: string; tube?: boolean; by?: string };
 const NODES: Node[] = [
-  { id: "ficha", x: 0, y: 0, w: 186, h: 278, n: 1, name: t("Características", "Characteristics"), text: ["Gender: woman", "Age: 30", "Ethnicity / Skin tone: latina", "Hair Style: straight", "Hair Colour: brown", "Clothing Style: casual", "Mood / Emotion: smirk", "Environment / Setting: sitting casually on a yoga mat at home", "Lighting: Normal iphone camera", "Style / Medium: Iphone"] },
-  { id: "prompt", x: 0, y: 326, w: 186, h: 232, n: 2, name: t("Prompt de la imagen", "Image prompt"), text: ["portrait of an attractive Latina woman in her 30s with straight brown hair, wearing casual clothing and smirking slightly, upper-body view with her full face in frame and hands naturally out of view, standing casually on a yoga mat at home, normal iPhone camera lighting, iPhone photograph."] },
-  { id: "avatar", x: 260, y: 30, w: 148, h: 298, n: 3, name: t("Avatar", "Avatar"), img: "avatar", by: "Higgsfield Soul" },
-  { id: "producto", x: 260, y: 386, w: 148, h: 190, n: 4, name: t("Producto", "Product"), img: "producto", tube: true },
-  { id: "guion", x: 488, y: 0, w: 148, h: 210, n: 6, name: t("Guion del vídeo", "Video script"), text: ["Generate a short, natural UGC-style video based on the provided reference image.", "She says: “Okay, I need to tell you something kinda weird… I’m not real like… I’m literally AI.”"] },
-  { id: "junto", x: 488, y: 256, w: 148, h: 298, n: 5, name: t("Avatar con producto", "Avatar + product"), img: "avatar-producto", by: "Nano Banana Pro" },
+  { id: "ficha", x: 0, y: 24, w: 186, h: 278, n: 1, name: t("Características", "Characteristics"), text: ["Gender: woman", "Age: 30", "Ethnicity / Skin tone: latina", "Hair Style: straight", "Hair Colour: brown", "Clothing Style: casual", "Mood / Emotion: smirk", "Environment / Setting: sitting casually on a yoga mat at home", "Lighting: Normal iphone camera", "Style / Medium: Iphone"] },
+  { id: "prompt", x: 34, y: 358, w: 186, h: 232, n: 2, name: t("Prompt de la imagen", "Image prompt"), text: ["portrait of an attractive Latina woman in her 30s with straight brown hair, wearing casual clothing and smirking slightly, upper-body view with her full face in frame and hands naturally out of view, standing casually on a yoga mat at home, normal iPhone camera lighting, iPhone photograph."] },
+  { id: "avatar", x: 252, y: 0, w: 148, h: 298, n: 3, name: t("Avatar", "Avatar"), img: "avatar", by: "Higgsfield Soul" },
+  { id: "producto", x: 290, y: 362, w: 148, h: 190, n: 4, name: t("Producto", "Product"), img: "producto", tube: true },
+  { id: "guion", x: 466, y: 46, w: 148, h: 210, n: 6, name: t("Guion del vídeo", "Video script"), text: ["Generate a short, natural UGC-style video based on the provided reference image.", "She says: “Okay, I need to tell you something kinda weird… I’m not real like… I’m literally AI.”"] },
+  { id: "junto", x: 500, y: 296, w: 148, h: 298, n: 5, name: t("Avatar con producto", "Avatar + product"), img: "avatar-producto", by: "Nano Banana Pro" },
 ];
 /** de, a, color del cable y en qué momento se conecta (segundos). Lado: d = derecha, a = abajo, i = izquierda, r = arriba */
 type Edge = [string, string, "texto" | "imagen", number, string, string, number?, number?];

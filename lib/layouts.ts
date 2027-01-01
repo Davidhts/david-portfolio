@@ -32,9 +32,10 @@ export function deck(i: number, b: Box, a: Area): Pose {
 
 /** Paso de los nodos: el vídeo terminado a la derecha y, entre el texto y él, el sitio del esquema. */
 export function flow(a: Area, r: number) {
-  const left = -a.W / 2 + a.W * (TEXT - 0.012), room = a.W / 2 - 32 - left, h = Math.min(a.H * 0.86, (room * 0.31) / r), w = h * r;
+  const left = -a.W / 2 + a.W * (TEXT - 0.026), edge = a.W / 2 - Math.max(44, a.W * 0.045), room = edge - left, h = Math.min(a.H * 0.86, (room * 0.31) / r), w = h * r;
   const k = Math.min((room - w) / 682, (a.H * 0.97) / 600); // el esquema mide 680 x 600
-  return { k, x: a.W / 2 - 32 - w - 681 * k, y: -300 * k, w, h, cx: a.W / 2 - 32 - w / 2 };
+  const over = (edge - w - 681 * k - left) * 0.6; // en pantallas bajas sobra ancho: no se queda pegado a la derecha
+  return { k, x: edge - over - w - 681 * k, y: -300 * k, w, h, cx: edge - over - w / 2 };
 }
 
 /** El vídeo final en el centro y sus ocho escenas alrededor. Columna (en anchos de escena desde el borde del vídeo), fila, altura y giro. */
