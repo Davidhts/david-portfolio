@@ -10,6 +10,7 @@ import { flight } from "@/lib/paradas";
 import { BASE } from "@/lib/base";
 import { guessPower, onPower, power, startWatch, watchPower } from "@/lib/power";
 import { Backdrop } from "./Backdrop";
+import { AppView } from "./App";
 import { MacView } from "./Mac";
 import { Flow } from "./Flow";
 import { MapView } from "./Mapa";
@@ -247,6 +248,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
   const hero = scene.kind === "inicio";
   const macAt = flat ? -1 : scenes.findIndex((s) => s.mac), macOn = at.scene === macAt && view === "recorrido";
   const macStep = macAt < 0 ? null : scenes[macAt].steps[at.scene === macAt ? at.step : 0];
+  const appAt = flat ? -1 : scenes.findIndex((s) => s.steps[0].app), appOn = at.scene === appAt && view === "recorrido";
   const mapAt = scenes.findIndex((s) => s.steps.some((q) => q.stop !== undefined)), mapOn = step.stop !== undefined && view === "recorrido";
   const mapStep = mapAt < 0 ? null : step.stop !== undefined ? step : scenes[mapAt].steps.find((q) => q.stop !== undefined)!;
 
@@ -283,7 +285,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
       <div ref={area} className={`center ${hero ? "hero" : ""}`} data-hidden={view !== "recorrido" || undefined} inert={view !== "recorrido"}>
         {mapStep && Math.abs(at.scene - mapAt) <= 1 && <MapView stop={mapStep.stop!} pin={mapStep.pin!} turn={mapStep.turn ?? 0} on={mapOn} lang={lang} />}
         {flowAt >= 0 && Math.abs(at.scene - flowAt) <= 1 && <div className="puntos" data-on={(step.layout === "flujo" && view === "recorrido") || undefined} data-warm={near("flujo") || undefined} aria-hidden />}
-        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "mapa" || undefined} data-avatares={step.layout === "avatares" || undefined} data-trio={step.layout === "trio" || undefined} data-flujo={step.layout === "flujo" || undefined} data-vidas={step.layout === "vidas" || undefined} data-rodaje={step.layout === "rodaje" || undefined} data-mac={(scene.mac && !flat) || undefined}>
+        <div ref={cardsEl} key={scene.id} className="cards" data-solo={step.layout === "trailer" || undefined} data-foco={step.layout === "foco" || undefined} data-album={step.layout === "mapa" || undefined} data-avatares={step.layout === "avatares" || undefined} data-trio={step.layout === "trio" || undefined} data-flujo={step.layout === "flujo" || undefined} data-vidas={step.layout === "vidas" || undefined} data-rodaje={step.layout === "rodaje" || undefined} data-mac={((scene.mac || step.app) && !flat) || undefined}>
           {scene.cards.map((k, i) => (
             <figure key={k.m} className={`card ${k.w / k.h < 0.62 ? "phone" : ""}`} onClick={k.go ? () => jump(scenes.findIndex((s) => s.id === k.go)) : undefined}>
               <div className="lift"><div className="tilt">
@@ -301,6 +303,7 @@ export function Stage({ lang: first, initial }: { lang: Lang; initial: number })
         </div>
         {flowAt >= 0 && Math.abs(at.scene - flowAt) <= 1 && <Flow on={step.layout === "flujo" && view === "recorrido"} here={near("flujo")} lang={lang} ratio={9 / 16} />}
         {macStep?.shot && Math.abs(at.scene - macAt) <= 1 && <MacView screens={scenes[macAt].mac!} shot={macStep.shot} screen={macStep.screen ?? 0} on={macOn} onFail={() => setFlat(true)} />}
+        {appAt >= 0 && Math.abs(at.scene - appAt) <= 1 && <AppView step={scenes[appAt].steps[at.scene === appAt ? at.step : at.scene > appAt ? scenes[appAt].steps.length - 1 : 0].app!} on={appOn} lang={lang} onFail={() => setFlat(true)} />}
         <div ref={textEl} className="text" style={{ "--t0": pace[0], "--gap": pace[1], "--t1": pace[2] } as React.CSSProperties} aria-live="polite" key={`${scene.id}-${at.step}`}>
           {!hero && <p data-fade className="eyebrow"><b><i />{scene.name[lang]}</b><span>{scene.brand && <>{scene.brand}<em /></>}{scene.when[lang]}</span></p>}
           <Words as={at.step === 0 ? "h1" : "h2"} text={step.title[lang]} className="title" />

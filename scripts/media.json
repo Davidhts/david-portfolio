@@ -68,18 +68,6 @@
    "audio": true,
    "crf": 27
   },
-  "yo-screen-prep": {
-   "src": "yobody/large screen preparation video.MOV",
-   "w": 720
-  },
-  "yo-screen-night": {
-   "src": "yobody/section of yobody presentation playing on large screen at night.MOV",
-   "w": 720
-  },
-  "yo-party": {
-   "src": "yobody/video of the party.MOV",
-   "w": 720
-  },
   "ad-2-corto": {
    "src": "AI avatars and AI videos/Ad creative 2 FINISHED.mp4",
    "t": 5.2,
@@ -855,100 +843,8 @@
   "tj-06": {
    "src": "tj beggining - social media strategy/e4c7984e-cd28-4668-a5ab-0c434837d637.jpg"
   },
-  "yo-01": {
-   "src": "yobody/BEGGININGS DIAGRAM 2 SYSTEM DESIGN.jpg"
-  },
-  "yo-02": {
-   "src": "yobody/WhatsApp Image 2026-12-27 at 17.04.59 (1).jpeg"
-  },
-  "yo-03": {
-   "src": "yobody/WhatsApp Image 2026-12-27 at 17.04.59.jpeg"
-  },
-  "yo-04": {
-   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.00 (1).jpeg"
-  },
-  "yo-05": {
-   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.00 (2).jpeg",
-   "blur": [
-    [
-     145,
-     752,
-     705,
-     988
-    ],
-    [
-     145,
-     1040,
-     700,
-     1082
-    ],
-    [
-     145,
-     1098,
-     705,
-     1238
-    ]
-   ],
-   "cell": 20
-  },
-  "yo-06": {
-   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.00 (3).jpeg"
-  },
   "yo-07": {
-   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.00.jpeg"
-  },
-  "yo-08": {
-   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.01 (1).jpeg"
-  },
-  "yo-09": {
-   "src": "yobody/WhatsApp Image 2026-12-27 at 17.05.01.jpeg",
-   "blur": [
-    [
-     225,
-     818,
-     607,
-     866
-    ]
-   ],
-   "cell": 20
-  },
-  "yo-10": {
-   "src": "yobody/begginings - diagram.jpg"
-  },
-  "yo-11": {
-   "src": "yobody/jj sales page 1.png"
-  },
-  "yo-12": {
-   "src": "yobody/jj sales page 2.png"
-  },
-  "yo-13": {
-   "src": "yobody/yobody internal dashboard 2.JPG"
-  },
-  "yo-14": {
-   "src": "yobody/yobody internal dashboard 3.JPG",
-   "blur": [
-    [
-     730,
-     264,
-     858,
-     866
-    ],
-    [
-     1700,
-     272,
-     1798,
-     866
-    ]
-   ]
-  },
-  "yo-15": {
-   "src": "yobody/yobody internal dashboard.JPG"
-  },
-  "yo-16": {
-   "src": "yobody/yobody website home.JPG"
-  },
-  "yo-17": {
-   "src": "yobody/yobody website scroll.JPG"
+   "src": "yobody/jj user home screen.jpeg"
   },
   "tj-texto-1": {
    "src": "tj beggining - social media strategy/reel with text 1.png",

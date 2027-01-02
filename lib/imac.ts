@@ -11,7 +11,7 @@ export type Shot = { yaw: number; pitch: number; size: number; fx: number; fy: n
 const W = 54.7, H = 37.46, R = 1.05, GLASS = 31.95, SW = 52.07, SH = 29.32, TOP = H / 2, FLOOR = -H / 2 - 8.7, SY = TOP - 1.33 - SH / 2;
 const FOV = 24, rad = Math.PI / 180;
 
-function rounded(w: number, h: number, tl: number, tr: number, br: number, bl: number) {
+export function rounded(w: number, h: number, tl: number, tr: number, br: number, bl: number) {
   const s = new THREE.Shape(), x = w / 2, y = h / 2;
   s.moveTo(-x + tl, y); s.lineTo(x - tr, y); if (tr) s.absarc(x - tr, y - tr, tr, Math.PI / 2, 0, true);
   s.lineTo(x, -y + br); if (br) s.absarc(x - br, -y + br, br, 0, -Math.PI / 2, true);
@@ -28,7 +28,8 @@ function shadowMap() {
   return new THREE.CanvasTexture(c);
 }
 
-function build(screen: THREE.Material) {
+export const IMAC_W = W;
+export function buildImac(screen: THREE.Material, edge = true) {
   const mac = new THREE.Group();
   const alu = new THREE.MeshStandardMaterial({ color: "#b4b9c2", metalness: 0.85, roughness: 0.32 });
   const add = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); mac.add(o); return o; };
@@ -38,7 +39,7 @@ function build(screen: THREE.Material) {
   // marco blanco de cristal y barbilla
   add(new THREE.ShapeGeometry(rounded(W - 0.16, GLASS - 0.08, R - 0.08, R - 0.08, 0, 0), 20), new THREE.MeshStandardMaterial({ color: "#dfe3e9", roughness: 0.16 }), 0, TOP - GLASS / 2 - 0.04, 0.012);
   add(new THREE.ShapeGeometry(rounded(W - 0.16, H - GLASS - 0.08, 0, 0, R - 0.08, R - 0.08), 20), new THREE.MeshStandardMaterial({ color: "#a4aab4", roughness: 0.5 }), 0, -TOP + (H - GLASS) / 2 + 0.04, 0.012);
-  add(new THREE.PlaneGeometry(SW + 0.14, SH + 0.14), new THREE.MeshBasicMaterial({ color: "#07080a" }), 0, SY, 0.03);
+  if (edge) add(new THREE.PlaneGeometry(SW + 0.14, SH + 0.14), new THREE.MeshBasicMaterial({ color: "#07080a" }), 0, SY, 0.03);
   add(new THREE.PlaneGeometry(SW, SH), screen, 0, SY, 0.05);
   add(new THREE.CircleGeometry(0.29, 32), new THREE.MeshStandardMaterial({ color: "#0b0c10", roughness: 0.1 }), 0, TOP - 0.55, 0.03);
   // pie: una chapa doblada, vista de perfil
@@ -65,6 +66,20 @@ function build(screen: THREE.Material) {
   return mac;
 }
 
+/** pantalla: guarda dos capturas y las cambia empujando, en vertical (ordenador) o en horizontal (móvil) */
+export function screenMaterial(first: THREE.Texture, axis: "x" | "y") {
+  return new THREE.ShaderMaterial({
+    uniforms: { a: { value: first }, b: { value: first }, k: { value: 0 }, g: { value: 0 }, dir: { value: 1 } },
+    vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    // cambio de pantalla: la nueva entra empujando a la anterior, como al hacer scroll. g mueve un brillo suave con el giro
+    fragmentShader: `uniform sampler2D a, b; uniform float k, g, dir; varying vec2 v;
+      void main(){ ${axis === "y" ? "float y = v.y - k * dir; bool old = k < .0001 || y >= 0. && y <= 1.; vec3 c = old ? texture2D(a, vec2(v.x, y)).rgb : texture2D(b, vec2(v.x, y + dir)).rgb;" : "float x = v.x + k * dir; bool old = k < .0001 || x >= 0. && x <= 1.; vec3 c = old ? texture2D(a, vec2(x, v.y)).rgb : texture2D(b, vec2(x - dir, v.y)).rgb;"}
+        float d = v.x + v.y * .45 - .75 - g * 1.5; c += vec3(1.) * (.10 * smoothstep(.32, 0., abs(d)) + .05 * smoothstep(.08, 0., abs(d - .5))) * .5;
+        gl_FragColor = vec4(c, 1.); #include <colorspace_fragment>
+      }`.replace("#include", "\n#include").replace("<colorspace_fragment>", "<colorspace_fragment>\n"),
+  });
+}
+
 /** iMac en 3D dentro de un canvas. Solo dibuja cuando algo se mueve, y baja la nitidez por sí solo si el equipo no llega. */
 export function createImac(canvas: HTMLCanvasElement, screens: string[], onReady: () => void) {
   const gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
@@ -73,17 +88,8 @@ export function createImac(canvas: HTMLCanvasElement, screens: string[], onReady
   scene.environmentIntensity = 0.72;
   const sun = new THREE.DirectionalLight("#ffffff", 1.25); sun.position.set(-40, 70, 90); scene.add(sun);
   const blank = new THREE.DataTexture(new Uint8Array([245, 247, 250, 255]), 1, 1); blank.needsUpdate = true;
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { a: { value: blank }, b: { value: blank }, k: { value: 0 }, g: { value: 0 }, dir: { value: 1 } },
-    vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    // cambio de pantalla: la nueva entra empujando a la anterior, como al hacer scroll. g mueve un brillo suave con el giro
-    fragmentShader: `uniform sampler2D a, b; uniform float k, g, dir; varying vec2 v;
-      void main(){ float y = v.y - k * dir; bool old = y >= 0. && y <= 1.; vec3 c = old ? texture2D(a, vec2(v.x, y)).rgb : texture2D(b, vec2(v.x, y + dir)).rgb;
-        float d = v.x + v.y * .45 - .75 - g * 1.5; c += vec3(1.) * (.10 * smoothstep(.32, 0., abs(d)) + .05 * smoothstep(.08, 0., abs(d - .5))) * .5;
-        gl_FragColor = vec4(c, 1.); #include <colorspace_fragment>
-      }`.replace("#include", "\n#include").replace("<colorspace_fragment>", "<colorspace_fragment>\n"),
-  });
-  const mac = build(mat), pivot = new THREE.Group(); pivot.add(mac); scene.add(pivot);
+  const mat = screenMaterial(blank, "y");
+  const mac = buildImac(mat), pivot = new THREE.Group(); pivot.add(mac); scene.add(pivot);
 
   const load = new THREE.TextureLoader(), tex: (THREE.Texture | undefined)[] = [];
   let dead = false, size = { w: 0, h: 0, left: 0, room: 0, cy: 0 }, dirty = true, ready = false, shown = -1, want = -1;

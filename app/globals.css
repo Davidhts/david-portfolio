@@ -151,12 +151,20 @@ dialog p { margin: 14px 0 26px; color: #6d6d72; }
 .codigo { --panel: #17181b; --line: #303238; --pill: #25272c; --soft: #a9abb3; }
 .grafito { --panel: #212225; --line: #3b3d42; --pill: #2f3136; --soft: #b1b2b8; }
 .lila { --panel: #f5f1fa; --line: #ddd5e8; --pill: #ece6f4; --soft: #6b6575; }
+.melocoton { --panel: #fbeee6; --line: #e9d2c5; --pill: #f6e2d7; --soft: #75605a; }
 .clinica { --panel: #e9eef6; --line: #c6cfdd; --soft: #5d6778; }
 
 /* iMac 3D: va por detrás del texto; por abajo se funde antes de llegar a la línea de tiempo */
 .mac { position: absolute; z-index: 20; left: -10px; top: -94px; width: calc(100% + 20px); height: calc(100% + 106px); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; -webkit-mask-image: linear-gradient(#000 calc(100% - 70px), transparent); mask-image: linear-gradient(#000 calc(100% - 70px), transparent); }
 .mac[data-on][data-ready] { opacity: 1; visibility: visible; transition: opacity .3s; }
 .cards[data-mac] { visibility: hidden; }
+.app3d:not([data-cerca]) { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), transparent); mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
+/* la llamada de JJ: el botón va pegado a la pantalla del móvil 3D */
+.llamada { position: absolute; z-index: 21; left: 0; top: 0; width: 0; height: 0; --cw: 260px; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+.llamada[data-on] { opacity: 1; visibility: visible; transition: opacity .4s .95s, visibility 0s .95s; }
+.llamada .sound { bottom: -1.85em; transform-origin: 50% 50%; background: rgb(255 255 255 / .2); }
+.llamada .sound:not([data-on]) svg { background: #34c759; color: #fff; }
+.llamada .sound:not([data-on])::before, .llamada .sound:not([data-on])::after { border-color: #7ff0a0; }
 .cards[data-mac] * { visibility: hidden !important; }
 .perfume { --panel: #1b110a; --line: #3d2b1e; --pill: #2c1d13; --soft: #bfab99; }
 .backdrop, .backdrop > *, .far, .sharp, .veil { position: absolute; inset: 0; }

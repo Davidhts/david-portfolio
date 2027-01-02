@@ -1,3 +1,4 @@
+import type { AppStep } from "@/lib/app3d";
 import type { Shot } from "@/lib/imac";
 import sizes from "./sizes.json";
 
@@ -5,13 +6,15 @@ export type Lang = "es" | "en";
 export type L = Record<Lang, string>;
 export type Layout = "arco" | "fila" | "cascada" | "cuadricula" | "curvo" | "mano" | "trailer" | "pareja" | "mapa" | "tablero" | "foco" | "avatares" | "trio" | "flujo" | "vidas" | "rodaje";
 /** ambiente propio de un proyecto: colores y fondo */
-export type Tone = "codigo" | "perfume" | "grafito" | "clinica" | "lila";
+export type Tone = "codigo" | "perfume" | "grafito" | "clinica" | "lila" | "melocoton";
 export type Card = { m: string; video?: boolean; w: number; h: number; pos?: string; tag?: boolean; go?: string; say?: L; sound?: boolean; label?: L;
   /** la imagen se oscurece y estos trozos suyos sobresalen en su sitio, cada uno con un recorte ampliado en una lupa. box: izquierda, arriba, ancho y alto en % */
   pops?: { m: string; lens: string; box: [number, number, number, number] }[] };
 export type Step = { layout: Layout; focus: number; title: L; body: L; badge?: "kickstarter";
   /** encuadre del iMac 3D y qué pantalla enseña */
   shot?: Shot; screen?: number;
+  /** qué hacen los móviles y el ordenador 3D de Yobody */
+  app?: AppStep;
   /** parada del mapa del viaje (lib/paradas.ts), dónde cae en el hueco (0 a 1), giro de la cámara y sus fotos */
   stop?: number; pin?: [number, number]; turn?: number; spots?: Spot[] };
 /** foto en el mapa: nº de carta, x e y del centro (0 a 1 del hueco), alto, giro y orden */
@@ -49,6 +52,9 @@ const st = (layout: Layout, focus: number, title: L, body: L, badge?: Step["badg
 
 /** paso con el iMac 3D; focus = la captura que se ve si no hay 3D */
 const sm = (focus: number, shot: Shot, screen: number, title: L, body: L): Step => ({ layout: "fila", focus, title, body, shot, screen });
+
+/** paso con los móviles 3D de Yobody; focus = la captura que se ve si no hay 3D */
+const sa = (app: AppStep, layout: Layout, focus: number, title: L, body: L): Step => ({ layout, focus, title, body, app });
 
 /** paso con el mapa del viaje detrás */
 const sp = (stop: number, pin: [number, number], turn: number, spots: Spot[], title: L, body: L): Step => ({ layout: "mapa", focus: spots[0]?.[0] ?? 0, title, body, stop, pin, turn, spots });
@@ -172,14 +178,17 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "yobody", kind: "proyecto", date: "2025-12", when: t("Finales de 2025", "Late 2025"), name: t("App de coaching con IA", "AI coaching app"), brand: "Yobody", color: "#c94a1c", thumb: "i/yo-16",
-    cards: ["i/yo-16", "i/yo-01", "i/yo-10", "i/yo-03", "i/yo-02", "i/yo-07", "i/yo-04", "i/yo-06", "i/yo-14", "i/yo-11", "i/yo-12", "v/yo-screen-night"].map((m) => c(m)),
+    id: "yobody", kind: "proyecto", date: "2025-12", when: t("Finales de 2025", "Late 2025"), name: t("App de coaching con IA", "AI coaching app"), brand: "Yobody", color: "#c94a1c", tone: "melocoton", thumb: "i/ya-mini",
+    // las cards solo se ven si el navegador no puede con el 3D
+    cards: ["i/ya-mike", "i/ya-jj", "i/ya-toni", "i/ya-c6", "i/ya-ask", "i/ya-llamada", "i/ya-plan", "i/ya-comunidad", "i/ya-ranking", "i/ya-panel", "i/ya-estudio-mike", "i/ya-estudio-toni"].map((m) => c(m)),
     steps: [
-      st("fila", 0, t("Un coach que *te llama*", "A coach that *calls you*"), t("Yobody crea el gemelo digital de un experto. Llama y escribe a cada cliente.", "Yobody builds an expert's digital twin. It calls and texts every client.")),
-      st("fila", 1, t("Lo rediseñé *entero*", "I redesigned *all of it*"), t("Colas, voz en tiempo real y una arquitectura diseñada para muchos expertos.", "Queues, real-time voice and an architecture designed for many experts.")),
-      st("curvo", 5, t("La app, *cada día*", "The app, *every day*"), t("Plan de comidas, llamadas, comunidad y un chat que responde como JJ.", "Meal plans, calls, community and a chat that answers like JJ.")),
-      st("fila", 8, t("Todo *bajo control*", "Everything *in view*"), t("Un panel propio para el equipo: clientes, llamadas y avisos.", "An in-house dashboard for the team: customers, calls and alerts.")),
-      st("fila", 9, t("JJ Smith, *a la venta*", "JJ Smith, *on sale*"), t("La primera edición está en marcha a 47 dólares al mes.", "The first edition is live at 47 dollars a month.")),
+      sa("coaches", "curvo", 1, t("Una app, *muchos coaches*", "One app, *many coaches*"), t("Yobody crea el gemelo de IA de un coach. Cada uno tiene su propia edición, con su marca, su método y su voz.", "Yobody builds a coach's AI twin. Each one gets their own edition, with their brand, their method and their voice.")),
+      sa("cerebro", "curvo", 3, t("Un cerebro *que está en todo*", "A brain *that misses nothing*"), t("Cada mañana pregunta por el peso, las comidas, el agua, los pasos y el sueño. La IA lo mide todo y sabe cómo va cada persona.", "Every morning it asks about weight, meals, water, steps and sleep. The AI measures it all and knows how each person is doing.")),
+      sa("ask", "curvo", 4, t("Pregúntale *lo que sea*", "Ask her *anything*"), t("Ask JJ responde a cualquier hora, con el método de JJ y el plan de esa persona delante.", "Ask JJ answers at any hour, with JJ's method and that person's plan in front of it.")),
+      sa("llamada", "curvo", 5, t("Y dos veces por semana, *te llama*", "And twice a week, *she calls you*"), t("Es una IA con la voz de JJ y su misma forma de pensar. Repasa la semana contigo. Contesta y escucha.", "It's an AI with JJ's voice and her way of thinking. It goes over your week with you. Pick up and listen.")),
+      sa("comunidad", "curvo", 7, t("Nadie lo hace *a solas*", "Nobody does it *alone*"), t("Una comunidad, una clasificación para motivarse y un plan para cada día.", "A community, a leaderboard to stay motivated and a plan for every day.")),
+      sa("panel", "fila", 9, t("Todo, *en un panel*", "All of it, *in one dashboard*"), t("El equipo ve cada cliente, cada llamada y cada aviso, de todos los coaches a la vez.", "The team sees every customer, every call and every alert, across all coaches at once.")),
+      sa("ediciones", "fila", 10, t("Un coach nuevo, *una edición nueva*", "A new coach, *a new edition*"), t("Colores, fotos y textos se configuran desde el panel, y la app entera cambia con ellos.", "Colors, photos and copy are set from the dashboard, and the whole app changes with them.")),
     ],
   },
   {
@@ -203,6 +212,10 @@ export const ui = {
   contact: t("Aquí irán tu correo y tus enlaces.", "Your email and links go here."),
   unmute: t("Activar sonido", "Play with sound"),
   mute: t("Quitar sonido", "Mute"),
+  answer: t("Contestar", "Answer"),
+  hang: t("Colgar", "Hang up"),
+  calling: t("Llamada entrante", "Incoming call"),
+  live: t("En llamada", "On call"),
   volume: t("Volumen", "Volume"),
   kickstarter: t("Proyecto en Kickstarter", "Kickstarter project"),
   close: t("Cerrar", "Close"),
