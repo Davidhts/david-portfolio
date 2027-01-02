@@ -1,0 +1,11 @@
+:HL["/david-portfolio/_next/static/chunks/1-kcc2pk1a1oo.css","style"]
+:HL["/david-portfolio/_next/static/media/4cf231d25563e07b-s.p.2874ccu1_u7jf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/david-portfolio/_next/static/media/6e7755c9813efd51-s.p.0pan85mumqyf3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/david-portfolio/_next/static/media/d902bc2bfdd0a4cb-s.p.1g73gv09-xcb6.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/david-portfolio/_next/static/media/e63b65bb308a9351-s.p.3j3877k49yy0l.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/david-portfolio/_next/static/media/ed6b9066eb2e8395-s.p.15j5bg11rx80g.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/david-portfolio/_next/static/media/fc91ee691ac79c19-s.p.2hkyo1-e8ktd4.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"slug","t":"oc","k":"eve","s":[]},"h":131168,"c":"$Q3"}]]
+1:[["children",{"s":{"n":"lang","t":"d","k":"en","s":[]},"h":393328,"c":"$Q2"}]]
+0:{"b":"BOH1W0EwAV3Wp4hGq8-lq","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
